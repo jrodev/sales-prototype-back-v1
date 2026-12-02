@@ -86,12 +86,12 @@
   - [x] 5.5 Crear `infra/scripts/deploy.sh` (con verificación de memoria) y `deploy.ps1`.
     - Requisitos: 1.4.11.3, 1.4.11.7. Diseño: 1.12.5.
 
-- [ ] 6. Punto de control: ejecución local
-  - [ ] 6.1 Compilar la solución con un único comando y levantar el perfil `core` en la laptop con Docker Desktop.
+- [x] 6. Punto de control: ejecución local
+  - [x] 6.1 Compilar la solución con un único comando y levantar el perfil `core` en la laptop con Docker Desktop.
     - Requisitos: 1.4.1.4, 1.4.9.1. Diseño: 1.12.1.
-  - [ ] 6.2 Verificar manualmente el flujo completo con el Gateway: crear un ítem con `X-Tenant-Id`, consultarlo, comprobar que otro tenant no lo ve y que una petición sin tenant devuelve 400.
+  - [x] 6.2 Verificar manualmente el flujo completo con el Gateway: crear un ítem con `X-Tenant-Id`, consultarlo, comprobar que otro tenant no lo ve y que una petición sin tenant devuelve 400.
     - Requisitos: 1.4.3.6, 1.4.7.2, 1.4.7.6.
-  - [ ] 6.3 Si hay dudas o fallos, consultar al usuario antes de continuar.
+  - [x] 6.3 Si hay dudas o fallos, consultar al usuario antes de continuar.
 
 - [ ] 7. Pruebas exigidas por los requisitos
   - [ ] 7.1 Prueba de arquitectura (NetArchTest) que verifique las dependencias entre capas.

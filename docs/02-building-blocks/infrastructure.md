@@ -74,6 +74,8 @@
 
 1.5.5 Cada repositorio concreto define `CollectionName`.
 
+1.5.6 **Serialización de `Guid` (corregido en el grupo 6).** El driver 3.x de MongoDB no guarda ni filtra por `Guid` si no se declara su representación, y lanza `GuidSerializer cannot serialize a Guid when GuidRepresentation is Unspecified`. `AddMongo` llama a `RegisterSerializers()`, que registra una sola vez para todo el proceso `GuidSerializer(GuidRepresentation.Standard)` (UUID, subtipo binario 4), también para `Guid?`. El fallo se descubrió al ejecutar por primera vez la plataforma, ver [06-punto-de-control-local](../06-punto-de-control-local/README.md), 1.6.
+
 ## 1.6 Mensajería con MassTransit y RabbitMQ
 
 1.6.1 `AddMessaging<TDbContext>(configuración, nombreDelServicio, ensamblados...)` configura el bus del servicio. Lee `RabbitMq:Host`, `RabbitMq:VirtualHost` (por defecto `/`), `RabbitMq:Username` y `RabbitMq:Password` (por defecto `guest`).

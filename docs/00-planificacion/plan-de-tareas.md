@@ -13,7 +13,7 @@
 | 3 | Servicio plantilla `Sample` | Completado (sin ejecutar) | [03-servicio-sample](../03-servicio-sample/README.md) |
 | 4 | API Gateway (YARP) | Completado (probado con un servidor de eco) | [04-api-gateway](../04-api-gateway/README.md) |
 | 5 | Infraestructura y contenedores | Completado (configuración validada e imágenes construidas; contenedores sin levantar) | [05-infraestructura-contenedores](../05-infraestructura-contenedores/README.md) |
-| 6 | Punto de control: ejecución local | Pendiente | |
+| 6 | Punto de control: ejecución local | Completado (9 de 9 pruebas OK en ejecución) | [06-punto-de-control-local](../06-punto-de-control-local/README.md) |
 | 7 | Pruebas exigidas por los requisitos | Pendiente | |
 | 8 | Integración continua | Pendiente | |
 | 9 | Documentación y despliegue de pruebas | Pendiente | |

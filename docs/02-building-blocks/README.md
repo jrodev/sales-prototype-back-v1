@@ -77,6 +77,8 @@ app.Run();
 
 1.7.1 Ninguna clase se ha ejecutado contra SQL Server, MongoDB, Redis o RabbitMQ. Que compile no demuestra que funcione.
 
+1.7.1.1 **Actualización del grupo 6:** se comprobaron en ejecución los puntos 1.7.2.2 a 1.7.2.5 y el aislamiento de lectura en MongoDB y Redis. Falta la prueba automática de aislamiento en SQL Server (tarea 7.2). Ver [06-punto-de-control-local](../06-punto-de-control-local/README.md), 1.8.
+
 1.7.2 Puntos que dependen de la ejecución real y que se comprueban en los grupos 6 y 7:
 - 1.7.2.1 Que el filtro de tenant de `TenantDbContext` aísle los datos entre empresas.
 - 1.7.2.2 Que el outbox publique los eventos y que el inbox ignore los duplicados.

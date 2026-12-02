@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupo 6: punto de control de ejecución local · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="../03-servicio-sample/index.html">Resumen</a></li><li><a href="../03-servicio-sample/api.html">API de Sample</a></li><li><a href="../03-servicio-sample/application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="../03-servicio-sample/infrastructure.html">Infraestructura de Sample</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 4: API Gateway con YARP</div><ul><li><a href="../04-api-gateway/index.html">Resumen</a></li><li><a href="../04-api-gateway/codigo.html">Código del Gateway</a></li><li><a href="../04-api-gateway/configuracion.html">Configuración del Gateway</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 5: infraestructura y contenedores</div><ul><li><a href="../05-infraestructura-contenedores/index.html">Resumen</a></li><li><a href="../05-infraestructura-contenedores/despliegue.html">Scripts de despliegue y configuración</a></li><li><a href="../05-infraestructura-contenedores/docker-compose.html">Docker Compose</a></li><li><a href="../05-infraestructura-contenedores/imagenes.html">Imágenes de los servicios .NET</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 6: punto de control de ejecución local</div><ul><li><a class="active" href="index.html">Resumen</a></li><li><a href="prueba-de-humo.html">Prueba de humo del flujo completo</a></li><li><a href="verificacion-datos.html">Verificación de datos y reproceso de errores</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-grupo-6-punto-de-control-de-ejecucion-local"><a class="anchor" href="#1-grupo-6-punto-de-control-de-ejecucion-local" aria-hidden="true">#</a>1. Grupo 6: punto de control de ejecución local</h1>
+<h2 id="1-1-objetivo"><a class="anchor" href="#1-1-objetivo" aria-hidden="true">#</a>1.1 Objetivo</h2>
+<p>1.1.1 Levantar por primera vez la plataforma completa en la laptop con Docker Desktop (perfil <code>core</code>) y comprobar en ejecución el flujo de punta a punta: Gateway, servicio, SQL Server, outbox, RabbitMQ, consumidor, MongoDB, Redis y aislamiento entre tenants.</p>
+<p>1.1.2 Es el primer grupo en el que los grupos 1 a 3 se ejecutan contra la infraestructura real. Hasta aquí solo compilaban.</p>
+<h2 id="1-2-tareas-realizadas"><a class="anchor" href="#1-2-tareas-realizadas" aria-hidden="true">#</a>1.2 Tareas realizadas</h2>
+<div class="table-wrap"><table><thead><tr><th>Tarea</th><th>Descripción</th><th>Estado</th></tr></thead><tbody>
+<tr><td>6.1</td><td>Compilar con un único comando y levantar el perfil <code>core</code></td><td>Completada</td></tr>
+<tr><td>6.2</td><td>Verificar el flujo completo, el aislamiento entre tenants y el 400 sin tenant</td><td>Completada (9 de 9 pruebas OK, tras corregir un error)</td></tr>
+<tr><td>6.3</td><td>Consultar al usuario ante dudas o fallos</td><td>Se encontró un fallo de código y se corrigió dentro del alcance del grupo. Se informa en 1.6</td></tr>
+</tbody></table></div>
+<h2 id="1-3-linea-de-tiempo"><a class="anchor" href="#1-3-linea-de-tiempo" aria-hidden="true">#</a>1.3 Línea de tiempo</h2>
+<pre class="mermaid">flowchart LR
+    A[deploy.ps1 core&lt;br/&gt;230 s] --&gt; B[Prueba de humo 1&lt;br/&gt;6 OK, 3 FALLO]
+    B --&gt; C[Diagnóstico en logs&lt;br/&gt;Guid sin representación]
+    C --&gt; D[Corrección en&lt;br/&gt;BuildingBlocks]
+    D --&gt; E[Redespliegue&lt;br/&gt;solo sample]
+    E --&gt; F[Prueba de humo 2&lt;br/&gt;9 OK]
+    F --&gt; G[Verificación de&lt;br/&gt;cada almacén]
+    G --&gt; H[Reprocesar la&lt;br/&gt;cola de errores]</pre>
+<h2 id="1-4-arranque-del-perfil-core"><a class="anchor" href="#1-4-arranque-del-perfil-core" aria-hidden="true">#</a>1.4 Arranque del perfil <code>core</code></h2>
+<p>1.4.1 Comando: <code>powershell -ExecutionPolicy Bypass -File infra\scripts\deploy.ps1 core</code>.</p>
+<p>1.4.2 Tardó 230 segundos, casi todo en la primera descarga de las imágenes de infraestructura (unos 1 MB/s). Las siguientes ejecuciones reutilizan las imágenes.</p>
+<div class="table-wrap"><table><thead><tr><th>Contenedor</th><th>Estado</th><th>Memoria usada / límite</th></tr></thead><tbody>
+<tr><td><code>sqlserver</code></td><td>healthy</td><td>829 MB / 2048 MB</td></tr>
+<tr><td><code>rabbitmq</code></td><td>healthy</td><td>167 MB / 512 MB</td></tr>
+<tr><td><code>sample</code></td><td>running</td><td>122 MB / 256 MB</td></tr>
+<tr><td><code>mongo</code></td><td>healthy</td><td>121 MB / 512 MB</td></tr>
+<tr><td><code>observability</code></td><td>running</td><td>80 MB / 256 MB</td></tr>
+<tr><td><code>gateway</code></td><td>running</td><td>60 MB / 256 MB</td></tr>
+<tr><td><code>redis</code></td><td>healthy</td><td>5 MB / 256 MB</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>unos 1,38 GB de 4,1 GB reservados</strong></td></tr>
+</tbody></table></div>
+<pre class="mermaid">xychart-beta
+    title &quot;Memoria en uso frente al límite por contenedor (MB)&quot;
+    x-axis [&quot;sqlserver&quot;, &quot;rabbitmq&quot;, &quot;sample&quot;, &quot;mongo&quot;, &quot;observ.&quot;, &quot;gateway&quot;, &quot;redis&quot;]
+    y-axis &quot;MB&quot; 0 --&gt; 2100
+    bar [2048, 512, 256, 512, 256, 256, 256]
+    line [829, 167, 122, 121, 80, 60, 5]</pre>
+<p>1.4.3 Las barras son el límite y la línea es el uso real en reposo. Todos los contenedores usan menos de la mitad de su límite.</p>
+<p>1.4.4 Las cuatro dependencias pasaron su health check en unos 11 segundos. MassTransit conectó con RabbitMQ 4.2 (<code>Bus started: rabbitmq://rabbitmq/</code>), y la migración <code>InitialCreate</code> se aplicó al arrancar.</p>
+<h2 id="1-5-resultado-de-la-prueba-de-humo"><a class="anchor" href="#1-5-resultado-de-la-prueba-de-humo" aria-hidden="true">#</a>1.5 Resultado de la prueba de humo</h2>
+<div class="table-wrap"><table><thead><tr><th>N.º</th><th>Prueba</th><th>Ejecución 1</th><th>Ejecución 2 (tras corregir)</th></tr></thead><tbody>
+<tr><td>P1</td><td>Gateway <code>/health/live</code></td><td>OK</td><td>OK</td></tr>
+<tr><td>P2</td><td>Sin tenant → 400</td><td>OK</td><td>OK</td></tr>
+<tr><td>P3</td><td>Tenant inválido → 400</td><td>OK</td><td>OK</td></tr>
+<tr><td>P4</td><td>Validación → 400 con <code>Name</code> y <code>Price</code></td><td>OK</td><td>OK</td></tr>
+<tr><td>P5</td><td><code>POST</code> → 201 con id</td><td>OK</td><td>OK</td></tr>
+<tr><td>P6</td><td>Se conserva <code>X-Correlation-Id</code></td><td>OK</td><td>OK</td></tr>
+<tr><td>P7</td><td>El ítem aparece en el <code>GET</code> del tenant A</td><td><strong>FALLO</strong></td><td>OK, visible tras <strong>0,6 s</strong></td></tr>
+<tr><td>P8</td><td>El tenant B no ve el ítem</td><td><strong>FALLO</strong> (500)</td><td>OK</td></tr>
+<tr><td>P9</td><td>Nombre y precio correctos</td><td><strong>FALLO</strong></td><td>OK</td></tr>
+</tbody></table></div>
+<p>1.5.1 El detalle del script y de cada prueba está en <a href="prueba-de-humo.html">prueba de humo</a>.</p>
+<h2 id="1-6-fallo-encontrado-y-correccion"><a class="anchor" href="#1-6-fallo-encontrado-y-correccion" aria-hidden="true">#</a>1.6 Fallo encontrado y corrección</h2>
+<p>1.6.1 <strong>Síntoma.</strong> El <code>GET</code> devolvía 500 y el consumidor no actualizaba MongoDB. En los logs: <code>GuidSerializer cannot serialize a Guid when GuidRepresentation is Unspecified</code>.</p>
+<p>1.6.2 <strong>Causa.</strong> El driver 3.x de MongoDB ya no tiene una representación de <code>Guid</code> por defecto, y hay que declararla. El repositorio filtra y guarda por <code>Id</code> y <code>TenantId</code>, que son <code>Guid</code>. El error no se detectó antes porque el grupo 2 solo compilaba.</p>
+<p>1.6.3 <strong>Corrección.</strong> <code>MongoServiceCollectionExtensions.RegisterSerializers()</code> registra una sola vez, para todo el proceso, <code>GuidSerializer(GuidRepresentation.Standard)</code> (UUID, subtipo binario 4), también para <code>Guid?</code>. <code>AddMongo</code> lo llama. Todos los servicios futuros lo heredan.</p>
+<p>1.6.4 <strong>Segundo ajuste.</strong> El middleware <code>ExceptionHandlerMiddleware</code> de ASP.NET registraba como <code>Error</code> cada respuesta 400 de validación, aunque <code>GlobalExceptionHandler</code> ya la gestionaba. Se fijó su nivel en <code>Fatal</code> en <code>appsettings.json</code> de <code>sample</code>. Los errores 500 los sigue registrando <code>GlobalExceptionHandler</code>.</p>
+<p>1.6.5 Las dos correcciones se documentaron también en <a href="../02-building-blocks/infrastructure.html">02-building-blocks/infrastructure.md</a>.</p>
+<h2 id="1-7-verificacion-en-cada-almacen"><a class="anchor" href="#1-7-verificacion-en-cada-almacen" aria-hidden="true">#</a>1.7 Verificación en cada almacén</h2>
+<p>1.7.1 Detalle en <a href="verificacion-datos.html">verificación de datos</a>. Resumen:</p>
+<div class="table-wrap"><table><thead><tr><th>Almacén</th><th>Comprobación</th><th>Resultado</th></tr></thead><tbody>
+<tr><td>SQL Server</td><td>Filas por tenant</td><td>2 filas, todas del tenant A</td></tr>
+<tr><td>SQL Server</td><td>Mensajes pendientes en el outbox</td><td>0: todos se publicaron</td></tr>
+<tr><td>SQL Server</td><td>Migraciones aplicadas</td><td><code>20261202002555_InitialCreate</code></td></tr>
+<tr><td>MongoDB</td><td><code>TenantId</code> guardado como UUID estándar</td><td>Subtipo binario 4</td></tr>
+<tr><td>MongoDB</td><td>Precio como decimal exacto</td><td><code>Decimal128</code> (25.90)</td></tr>
+<tr><td>MongoDB</td><td>Índice por tenant</td><td><code>TenantId_1</code></td></tr>
+<tr><td>Redis</td><td>Formato de claves</td><td><code>sample:{tenant sin guiones}:items</code>, una clave por tenant</td></tr>
+<tr><td>RabbitMQ</td><td>Cola del consumidor</td><td><code>sample-sample-item-created</code>, 1 consumidor</td></tr>
+<tr><td>RabbitMQ</td><td>Cola de errores</td><td><code>sample-sample-item-created_error</code> con 1 mensaje de la ejecución fallida</td></tr>
+<tr><td>Observabilidad</td><td>Receptor OTLP</td><td>Escuchando en gRPC (18889) y HTTP (18890)</td></tr>
+</tbody></table></div>
+<h2 id="1-8-supuestos-del-diseno-confirmados-en-ejecucion"><a class="anchor" href="#1-8-supuestos-del-diseno-confirmados-en-ejecucion" aria-hidden="true">#</a>1.8 Supuestos del diseño confirmados en ejecución</h2>
+<div class="table-wrap"><table><thead><tr><th>Supuesto</th><th>Dónde estaba pendiente</th><th>Evidencia</th></tr></thead><tbody>
+<tr><td>Las cabeceras de tenant y correlación llegan al consumidor aunque el evento pase por el outbox</td><td>Grupo 3, 1.8.2.2</td><td>El consumidor llegó a filtrar por <code>TenantId</code> (falló después, en MongoDB), y tras corregir actualizó el documento del tenant correcto</td></tr>
+<tr><td>Outbox: ítem y evento en la misma transacción, publicación posterior</td><td>Grupo 3, 1.8.2.1</td><td>0 mensajes pendientes en <code>OutboxMessage</code> y el evento llegó al consumidor</td></tr>
+<tr><td>Reintentos y cola de errores</td><td>Grupo 2, 1.7.2.2</td><td>El evento con fallo terminó en la cola <code>_error</code> tras los reintentos</td></tr>
+<tr><td>Aislamiento entre tenants en MongoDB y Redis</td><td>Grupo 2, 1.7.2.1</td><td>P8, y una clave de caché por tenant</td></tr>
+<tr><td>RabbitMQ 4.2 funciona con MassTransit 8.5</td><td>Grupo 5, 1.5.1</td><td>Bus iniciado, cola creada y mensajes entregados</td></tr>
+<tr><td>El resolver DNS del Gateway usa la IP del contenedor</td><td>Grupo 4, 1.8.1</td><td>El log del Gateway sondea <code>172.18.0.7:8080</code></td></tr>
+<tr><td>Nombre de la cola del consumidor</td><td>Grupo 3, 1.7.3</td><td><code>sample-sample-item-created</code></td></tr>
+</tbody></table></div>
+<h2 id="1-9-que-no-se-ha-verificado"><a class="anchor" href="#1-9-que-no-se-ha-verificado" aria-hidden="true">#</a>1.9 Qué NO se ha verificado</h2>
+<p>1.9.1 Que las trazas y métricas lleguen y se vean en el panel de observabilidad. El receptor OTLP escucha y <code>sample</code> no registró errores de exportación, pero no se abrió el panel para comprobarlo.</p>
+<p>1.9.2 El aislamiento entre tenants en SQL Server con un tenant que intente leer o modificar datos de otro. P8 solo cubre la lectura en MongoDB. La prueba automática con ambos almacenes es la tarea 7.2.</p>
+<p>1.9.3 El balanceo entre varias réplicas (perfil <code>full</code>). Es el grupo 10.</p>
+<p>1.9.4 <code>deploy.sh</code> en Linux. Es el grupo 10.</p>
+<h2 id="1-10-avisos-aceptados"><a class="anchor" href="#1-10-avisos-aceptados" aria-hidden="true">#</a>1.10 Avisos aceptados</h2>
+<div class="table-wrap"><table><thead><tr><th>Aviso en los logs</th><th>Motivo</th><th>Acción</th></tr></thead><tbody>
+<tr><td>Gateway: <code>Storing keys in a directory ... may not be persisted</code> y <code>No XML encryptor configured</code></td><td>ASP.NET Data Protection guarda sus claves dentro del contenedor</td><td>Ninguna por ahora: el Gateway no emite cookies ni tokens protegidos. Revisar en el Spec 1 si se usan</td></tr>
+<tr><td>Gateway: un sondeo fallido al arrancar</td><td><code>sample</code> todavía no escuchaba</td><td>Ninguna: el siguiente sondeo fue correcto</td></tr>
+<tr><td>Panel: <code>OTLP server is unsecured</code></td><td>El receptor OTLP solo es accesible dentro de la red Docker</td><td>Ninguna en pruebas. En producción, clave de API</td></tr>
+<tr><td><code>sample</code>: <code>Falló CreateSampleItem</code> (Warning)</td><td>Es la prueba P4, que envía datos inválidos a propósito</td><td>Ninguna</td></tr>
+</tbody></table></div>
+<h2 id="1-11-estado-en-que-queda-el-entorno"><a class="anchor" href="#1-11-estado-en-que-queda-el-entorno" aria-hidden="true">#</a>1.11 Estado en que queda el entorno</h2>
+<p>1.11.1 El perfil <code>core</code> sigue levantado en la laptop A, para revisarlo:</p>
+<div class="table-wrap"><table><thead><tr><th>Recurso</th><th>Dirección</th></tr></thead><tbody>
+<tr><td>API</td><td><code>http://localhost:8080/api/sample/items</code> (con <code>X-Tenant-Id</code>)</td></tr>
+<tr><td>Panel de RabbitMQ</td><td><code>http://localhost:15672</code> (usuario <code>sales</code>, clave en <code>infra/.env</code>)</td></tr>
+<tr><td>Panel de observabilidad</td><td><code>http://localhost:18888</code> (token en <code>deploy.ps1 logs observability</code>)</td></tr>
+</tbody></table></div>
+<p>1.11.2 Para detenerlo: <code>powershell -ExecutionPolicy Bypass -File infra\scripts\deploy.ps1 down</code>. Los datos se conservan en los volúmenes.</p>
+<h2 id="1-12-documentos-de-este-grupo"><a class="anchor" href="#1-12-documentos-de-este-grupo" aria-hidden="true">#</a>1.12 Documentos de este grupo</h2>
+<p>1.12.1 <a href="prueba-de-humo.html">Prueba de humo</a> y <a href="verificacion-datos.html">Verificación de datos y reproceso de errores</a>.</p>
+
+    </article>
+    <footer class="footer">Generado el 2 de diciembre de 2026 desde <code>docs/06-punto-de-control-local/README.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-objetivo">1.1 Objetivo</a></li><li><a href="#1-2-tareas-realizadas">1.2 Tareas realizadas</a></li><li><a href="#1-3-linea-de-tiempo">1.3 Línea de tiempo</a></li><li><a href="#1-4-arranque-del-perfil-core">1.4 Arranque del perfil `core`</a></li><li><a href="#1-5-resultado-de-la-prueba-de-humo">1.5 Resultado de la prueba de humo</a></li><li><a href="#1-6-fallo-encontrado-y-correccion">1.6 Fallo encontrado y corrección</a></li><li><a href="#1-7-verificacion-en-cada-almacen">1.7 Verificación en cada almacén</a></li><li><a href="#1-8-supuestos-del-diseno-confirmados-en-ejecucion">1.8 Supuestos del diseño confirmados en ejecución</a></li><li><a href="#1-9-que-no-se-ha-verificado">1.9 Qué NO se ha verificado</a></li><li><a href="#1-10-avisos-aceptados">1.10 Avisos aceptados</a></li><li><a href="#1-11-estado-en-que-queda-el-entorno">1.11 Estado en que queda el entorno</a></li><li><a href="#1-12-documentos-de-este-grupo">1.12 Documentos de este grupo</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

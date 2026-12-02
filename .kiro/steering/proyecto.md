@@ -74,7 +74,7 @@
 
 1.6.2 `design.md` del Spec 0: aprobado.
 
-1.6.3 `tasks.md` del Spec 0: aprobado. Grupos 1 a 5 completados y documentados en `docs/`. Los grupos 1 a 3 solo compilan: nada se ha ejecutado contra las bases de datos ni el broker. El grupo 4 (Gateway) se probó en ejecución con un servidor de eco en lugar de `Sample`. El grupo 5 validó la configuración de Compose y construyó las imágenes, pero no levantó los contenedores. Siguiente: grupo 6 (punto de control: levantar el perfil `core` y probar el flujo completo).
+1.6.3 `tasks.md` del Spec 0: aprobado. Grupos 1 a 5 completados y documentados en `docs/`. Los grupos 1 a 3 solo compilan: nada se ha ejecutado contra las bases de datos ni el broker. El grupo 4 (Gateway) se probó en ejecución con un servidor de eco en lugar de `Sample`. El grupo 5 validó la configuración de Compose y construyó las imágenes. El grupo 6 levantó el perfil `core` en la laptop A: la prueba de humo (`infra/scripts/smoke-test.ps1`) pasa 9 de 9, y los datos se verificaron en SQL Server, MongoDB, Redis y RabbitMQ. Se corrigió la serialización de `Guid` en MongoDB (`AddMongo` registra `GuidRepresentation.Standard`). Siguiente: grupo 7 (pruebas automáticas exigidas por los requisitos).
 
 1.6.4 Versiones fijadas por licencia y compatibilidad con .NET 9 (ver `Directory.Packages.props`): MediatR 12.5.0, MassTransit 8.5.12, EF Core 9.0.23, OpenTelemetry 1.18.0 (las versiones 1.19 o superiores exigen paquetes Microsoft.Extensions 11), YARP 2.3.0. No subirlas sin revisar licencia y compatibilidad.
 
@@ -88,4 +88,6 @@
 
 1.6.9 En la laptop A, Docker Desktop 4.97 está instalado por usuario en `%LOCALAPPDATA%\Programs\DockerDesktop\Docker Desktop.exe`. Si `docker info` falla, hay que iniciarlo desde esa ruta.
 
-1.6.10 Actualizar esta sección al cambiar el estado de un Spec.
+1.6.10 En Windows PowerShell 5.1, no pasar JSON como argumento a programas externos (`docker exec ... rabbitmqctl`), porque elimina las comillas dobles. Usar la API HTTP del panel de RabbitMQ con `Invoke-RestMethod`. Para reprocesar la cola de errores, ver `docs/06-punto-de-control-local/verificacion-datos.md`, 1.6.
+
+1.6.11 Actualizar esta sección al cambiar el estado de un Spec.

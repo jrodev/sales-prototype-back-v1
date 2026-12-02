@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de humo del flujo completo · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="../03-servicio-sample/index.html">Resumen</a></li><li><a href="../03-servicio-sample/api.html">API de Sample</a></li><li><a href="../03-servicio-sample/application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="../03-servicio-sample/infrastructure.html">Infraestructura de Sample</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 4: API Gateway con YARP</div><ul><li><a href="../04-api-gateway/index.html">Resumen</a></li><li><a href="../04-api-gateway/codigo.html">Código del Gateway</a></li><li><a href="../04-api-gateway/configuracion.html">Configuración del Gateway</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 5: infraestructura y contenedores</div><ul><li><a href="../05-infraestructura-contenedores/index.html">Resumen</a></li><li><a href="../05-infraestructura-contenedores/despliegue.html">Scripts de despliegue y configuración</a></li><li><a href="../05-infraestructura-contenedores/docker-compose.html">Docker Compose</a></li><li><a href="../05-infraestructura-contenedores/imagenes.html">Imágenes de los servicios .NET</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 6: punto de control de ejecución local</div><ul><li><a href="index.html">Resumen</a></li><li><a class="active" href="prueba-de-humo.html">Prueba de humo del flujo completo</a></li><li><a href="verificacion-datos.html">Verificación de datos y reproceso de errores</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-prueba-de-humo-del-flujo-completo"><a class="anchor" href="#1-prueba-de-humo-del-flujo-completo" aria-hidden="true">#</a>1. Prueba de humo del flujo completo</h1>
+<h2 id="1-1-script"><a class="anchor" href="#1-1-script" aria-hidden="true">#</a>1.1 Script</h2>
+<p>1.1.1 <code>infra/scripts/smoke-test.ps1</code> recorre el flujo completo a través del Gateway y escribe una línea por prueba, con <code>OK</code> o <code>FALLO</code>. Devuelve código de salida 1 si alguna falla.</p>
+<div class="code-block"><span class="code-lang">powershell</span><pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File infra\scripts\smoke-test.ps1
+# Opcional: otra dirección o más tiempo de espera
+powershell -ExecutionPolicy Bypass -File infra\scripts\smoke-test.ps1 -BaseUrl http://192.168.1.50:8080 -WaitSeconds 30</code></pre></div>
+<p>1.1.2 Requiere el perfil <code>core</code> o <code>full</code> levantado. También sirve para la VM, pasando su IP en <code>-BaseUrl</code>.</p>
+<p>1.1.3 Es una prueba manual de verificación, no una prueba automática del CI. Las pruebas automáticas exigidas por los requisitos son las del grupo 7.</p>
+<h2 id="1-2-pruebas"><a class="anchor" href="#1-2-pruebas" aria-hidden="true">#</a>1.2 Pruebas</h2>
+<div class="table-wrap"><table><thead><tr><th>N.º</th><th>Prueba</th><th>Qué demuestra</th><th>Requisito</th></tr></thead><tbody>
+<tr><td>P1</td><td><code>GET /health/live</code> del Gateway</td><td>El Gateway responde</td><td>1.4.8.2</td></tr>
+<tr><td>P2</td><td><code>GET</code> sin <code>X-Tenant-Id</code> → 400</td><td>Se rechazan peticiones sin tenant</td><td>1.4.7.2</td></tr>
+<tr><td>P3</td><td><code>GET</code> con tenant que no es GUID → 400</td><td>Se rechazan tenants inválidos</td><td>1.4.7.2</td></tr>
+<tr><td>P4</td><td><code>POST</code> con nombre vacío y precio negativo → 400 con errores de <code>Name</code> y <code>Price</code></td><td>Validación antes del handler, con ProblemDetails</td><td>1.4.3.5, 1.4.8.3</td></tr>
+<tr><td>P5</td><td><code>POST</code> válido en el tenant A → 201 con <code>id</code></td><td>Escritura en SQL Server</td><td>1.4.3.2</td></tr>
+<tr><td>P6</td><td>La respuesta trae el mismo <code>X-Correlation-Id</code> enviado</td><td>Correlación de punta a punta</td><td>1.4.2.4</td></tr>
+<tr><td>P7</td><td>El ítem aparece en el <code>GET</code> del tenant A</td><td>Comando, evento por outbox, RabbitMQ, consumidor, MongoDB y consulta</td><td>1.4.3.4, 1.4.3.6</td></tr>
+<tr><td>P8</td><td>El <code>GET</code> del tenant B no devuelve el ítem</td><td>Aislamiento entre tenants en el modelo de lectura</td><td>1.4.7.4, 1.4.7.6</td></tr>
+<tr><td>P9</td><td>El ítem tiene el nombre y el precio enviados</td><td>Los datos sobreviven al paso por SQL, el evento y MongoDB</td><td>1.4.3.6</td></tr>
+</tbody></table></div>
+<h2 id="1-3-consistencia-eventual-en-p7"><a class="anchor" href="#1-3-consistencia-eventual-en-p7" aria-hidden="true">#</a>1.3 Consistencia eventual en P7</h2>
+<p>1.3.1 El <code>GET</code> lee de MongoDB, que se actualiza cuando llega el evento. Por eso P7 repite la consulta cada 0,5 segundos hasta que aparece el ítem, con un máximo de 20 segundos (<code>-WaitSeconds</code>). El detalle informa cuánto tardó.</p>
+<p>1.3.2 La caché de Redis no oculta el ítem nuevo: el consumidor borra las claves del tenant al actualizar MongoDB.</p>
+<pre class="mermaid">sequenceDiagram
+    participant T as smoke-test.ps1
+    participant G as Gateway :8080
+    participant S as sample
+    participant Q as RabbitMQ
+    participant M as MongoDB
+    T-&gt;&gt;G: POST /api/sample/items (tenant A)
+    G-&gt;&gt;S: reenvía con X-Correlation-Id
+    S--&gt;&gt;T: 201 { id }
+    S-)Q: SampleItemCreated (outbox)
+    loop cada 0,5 s, máximo 20 s
+        T-&gt;&gt;G: GET /api/sample/items (tenant A)
+        G-&gt;&gt;S: reenvía
+        S-&gt;&gt;M: consulta filtrada por tenant
+        S--&gt;&gt;T: lista
+    end
+    Q-)S: entrega al consumidor
+    S-&gt;&gt;M: upsert e invalidación de caché</pre>
+
+    </article>
+    <footer class="footer">Generado el 2 de diciembre de 2026 desde <code>docs/06-punto-de-control-local/prueba-de-humo.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-script">1.1 Script</a></li><li><a href="#1-2-pruebas">1.2 Pruebas</a></li><li><a href="#1-3-consistencia-eventual-en-p7">1.3 Consistencia eventual en P7</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

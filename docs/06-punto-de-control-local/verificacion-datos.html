@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificación de datos y reproceso de errores · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="../03-servicio-sample/index.html">Resumen</a></li><li><a href="../03-servicio-sample/api.html">API de Sample</a></li><li><a href="../03-servicio-sample/application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="../03-servicio-sample/infrastructure.html">Infraestructura de Sample</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 4: API Gateway con YARP</div><ul><li><a href="../04-api-gateway/index.html">Resumen</a></li><li><a href="../04-api-gateway/codigo.html">Código del Gateway</a></li><li><a href="../04-api-gateway/configuracion.html">Configuración del Gateway</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 5: infraestructura y contenedores</div><ul><li><a href="../05-infraestructura-contenedores/index.html">Resumen</a></li><li><a href="../05-infraestructura-contenedores/despliegue.html">Scripts de despliegue y configuración</a></li><li><a href="../05-infraestructura-contenedores/docker-compose.html">Docker Compose</a></li><li><a href="../05-infraestructura-contenedores/imagenes.html">Imágenes de los servicios .NET</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 6: punto de control de ejecución local</div><ul><li><a href="index.html">Resumen</a></li><li><a href="prueba-de-humo.html">Prueba de humo del flujo completo</a></li><li><a class="active" href="verificacion-datos.html">Verificación de datos y reproceso de errores</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-verificacion-de-datos-y-reproceso-de-errores"><a class="anchor" href="#1-verificacion-de-datos-y-reproceso-de-errores" aria-hidden="true">#</a>1. Verificación de datos y reproceso de errores</h1>
+<h2 id="1-1-proposito"><a class="anchor" href="#1-1-proposito" aria-hidden="true">#</a>1.1 Propósito</h2>
+<p>1.1.1 La prueba de humo solo ve la API. Este documento recoge lo que se comprobó directamente en cada almacén, con <code>docker compose exec</code>, después de la segunda ejecución de la prueba.</p>
+<h2 id="1-2-sql-server"><a class="anchor" href="#1-2-sql-server" aria-hidden="true">#</a>1.2 SQL Server</h2>
+<div class="code-block"><span class="code-lang">sql</span><pre><code class="language-sql">SELECT TenantId, COUNT(*) FROM SalesSample.dbo.SampleItems GROUP BY TenantId;
+SELECT COUNT(*) FROM SalesSample.dbo.OutboxMessage;
+SELECT COUNT(*) FROM SalesSample.dbo.InboxState;
+SELECT MigrationId FROM SalesSample.dbo.__EFMigrationsHistory;</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Consulta</th><th>Resultado</th><th>Interpretación</th></tr></thead><tbody>
+<tr><td>Filas por tenant</td><td>Tenant A: 2 filas</td><td>Una por cada ejecución de la prueba. El tenant B no tiene filas</td></tr>
+<tr><td><code>OutboxMessage</code></td><td>0</td><td>Todos los eventos guardados por el outbox ya se publicaron</td></tr>
+<tr><td><code>InboxState</code></td><td>2</td><td>El inbox registró los dos mensajes recibidos</td></tr>
+<tr><td>Migraciones</td><td><code>20261202002555_InitialCreate</code></td><td>Se aplicó al arrancar</td></tr>
+</tbody></table></div>
+<p>1.2.1 Se ejecutó con <code>sqlcmd</code> dentro del contenedor, pasando la contraseña por la variable <code>SQLCMDPASSWORD</code>, para que no aparezca en la línea de comandos.</p>
+<h2 id="1-3-mongodb"><a class="anchor" href="#1-3-mongodb" aria-hidden="true">#</a>1.3 MongoDB</h2>
+<div class="table-wrap"><table><thead><tr><th>Comprobación</th><th>Resultado</th></tr></thead><tbody>
+<tr><td>Documentos por tenant en <code>salessample.sample_items</code></td><td>Tenant A: 1 documento (antes del reproceso) y 2 (después)</td></tr>
+<tr><td>Tipo de <code>TenantId</code></td><td>Binario de subtipo 4 (UUID estándar), por la corrección del grupo 6</td></tr>
+<tr><td>Tipo de <code>Price</code></td><td><code>Decimal128</code> con valor 25.90</td></tr>
+<tr><td>Índices</td><td><code>_id_</code> y <code>TenantId_1</code></td></tr>
+</tbody></table></div>
+<h2 id="1-4-redis"><a class="anchor" href="#1-4-redis" aria-hidden="true">#</a>1.4 Redis</h2>
+<div class="code-block"><span class="code-lang">text</span><pre><code class="language-text">sample:11111111111111111111111111111111:items
+sample:22222222222222222222222222222222:items</code></pre></div>
+<p>1.4.1 Hay una clave por tenant, con el formato <code>{servicio}:{tenant sin guiones}:{recurso}</code>. La del tenant B existe porque su consulta (P8) guardó una lista vacía en caché. Así se confirma que la caché no mezcla tenants.</p>
+<h2 id="1-5-rabbitmq"><a class="anchor" href="#1-5-rabbitmq" aria-hidden="true">#</a>1.5 RabbitMQ</h2>
+<div class="table-wrap"><table><thead><tr><th>Cola</th><th>Mensajes</th><th>Consumidores</th><th>Rol</th></tr></thead><tbody>
+<tr><td><code>sample-sample-item-created</code></td><td>0</td><td>1</td><td>Cola del consumidor <code>SampleItemCreatedConsumer</code></td></tr>
+<tr><td><code>sample-sample-item-created_error</code></td><td>1</td><td>0</td><td>Mensaje de la primera ejecución, que falló por el error de <code>Guid</code></td></tr>
+</tbody></table></div>
+<p>1.5.1 El mensaje en la cola de errores es la prueba práctica del criterio 1.4.6.2: tras agotar los reintentos, el mensaje no se pierde ni bloquea la cola, sino que pasa a <code>_error</code>.</p>
+<h2 id="1-6-reproceso-de-la-cola-de-errores"><a class="anchor" href="#1-6-reproceso-de-la-cola-de-errores" aria-hidden="true">#</a>1.6 Reproceso de la cola de errores</h2>
+<p>1.6.1 Una vez corregido el error, el mensaje se puede volver a procesar. Se probó el procedimiento con el plugin <strong>shovel</strong> de RabbitMQ, que mueve los mensajes de una cola a otra.</p>
+<pre class="mermaid">flowchart LR
+    E[sample-sample-item-created_error&lt;br/&gt;1 mensaje] --&gt;|shovel reprocesar-sample| Q[sample-sample-item-created]
+    Q --&gt; C[SampleItemCreatedConsumer]
+    C --&gt; M[(MongoDB&lt;br/&gt;1 → 2 documentos)]</pre>
+<p>1.6.2 Pasos:</p>
+<ol>
+<li>Habilitar el plugin (una sola vez por instalación):</li>
+</ol>
+<div class="code-block"><span class="code-lang">powershell</span><pre><code class="language-powershell">docker compose -f infra/docker-compose.yml exec rabbitmq rabbitmq-plugins enable rabbitmq_shovel rabbitmq_shovel_management</code></pre></div>
+<ol start="2">
+<li>Crear el shovel con la API del panel. Se borra la cola de origen al vaciarse (<code>src-delete-after: queue-length</code>):</li>
+</ol>
+<div class="code-block"><span class="code-lang">powershell</span><pre><code class="language-powershell">$cred = Get-Credential   # usuario y clave de RabbitMQ de infra/.env
+$body = @{ value = @{
+  'src-protocol'='amqp091'; 'src-uri'='amqp://'; 'src-queue'='sample-sample-item-created_error'
+  'dest-protocol'='amqp091'; 'dest-uri'='amqp://'; 'dest-queue'='sample-sample-item-created'
+  'src-delete-after'='queue-length' } } | ConvertTo-Json -Depth 3
+Invoke-RestMethod -Method Put -Uri 'http://localhost:15672/api/parameters/shovel/%2F/reprocesar-sample' `
+  -Credential $cred -ContentType 'application/json' -Body $body</code></pre></div>
+<ol start="3">
+<li>Comprobar que la cola de errores quedó en 0 y eliminar el shovel:</li>
+</ol>
+<div class="code-block"><span class="code-lang">powershell</span><pre><code class="language-powershell">Invoke-RestMethod -Method Delete -Uri 'http://localhost:15672/api/parameters/shovel/%2F/reprocesar-sample' -Credential $cred</code></pre></div>
+<p>1.6.3 También se puede hacer desde el panel de RabbitMQ (<code>http://localhost:15672</code>), en la pestaña de la cola de errores, opción <strong>Move messages</strong>, una vez habilitado el plugin.</p>
+<p>1.6.4 Resultado: la cola de errores quedó en 0 mensajes, y MongoDB pasó de 1 a 2 documentos, uno por cada fila de SQL Server. Los dos almacenes quedaron consistentes.</p>
+<p>1.6.5 <strong>Problema encontrado.</strong> El primer intento usó <code>rabbitmqctl set_parameter</code> con el JSON en la línea de comandos. Windows PowerShell 5.1 elimina las comillas dobles al pasar argumentos a programas externos, y el shovel no se creó. Por eso el procedimiento usa la API HTTP. En la VM (bash), <code>rabbitmqctl</code> con el JSON entre comillas simples funciona sin ese problema.</p>
+<p>1.6.6 Antes de reprocesar hay que corregir la causa del error. Si no, los mensajes vuelven a la cola de errores tras los reintentos.</p>
+<h2 id="1-7-observabilidad"><a class="anchor" href="#1-7-observabilidad" aria-hidden="true">#</a>1.7 Observabilidad</h2>
+<div class="table-wrap"><table><thead><tr><th>Comprobación</th><th>Resultado</th></tr></thead><tbody>
+<tr><td>Receptor OTLP</td><td>Escuchando en gRPC (18889) y HTTP (18890)</td></tr>
+<tr><td>Interfaz</td><td><code>http://localhost:18888</code>, con token de acceso en los logs</td></tr>
+<tr><td>Errores de exportación en <code>sample</code></td><td>Ninguno</td></tr>
+<tr><td>Trazas visibles en el panel</td><td>No comprobado (README, 1.9.1)</td></tr>
+</tbody></table></div>
+
+    </article>
+    <footer class="footer">Generado el 2 de diciembre de 2026 desde <code>docs/06-punto-de-control-local/verificacion-datos.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-proposito">1.1 Propósito</a></li><li><a href="#1-2-sql-server">1.2 SQL Server</a></li><li><a href="#1-3-mongodb">1.3 MongoDB</a></li><li><a href="#1-4-redis">1.4 Redis</a></li><li><a href="#1-5-rabbitmq">1.5 RabbitMQ</a></li><li><a href="#1-6-reproceso-de-la-cola-de-errores">1.6 Reproceso de la cola de errores</a></li><li><a href="#1-7-observabilidad">1.7 Observabilidad</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

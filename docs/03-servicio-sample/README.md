@@ -81,6 +81,8 @@ dotnet tool restore
 
 1.8.1 El servicio no se ha ejecutado. No hay todavía SQL Server, MongoDB, Redis ni RabbitMQ levantados (llegan en el grupo 5). Sin ellos, el servicio agota los reintentos de arranque y se detiene.
 
+1.8.1.1 **Actualización del grupo 6:** el servicio se ejecutó y los cinco puntos siguientes quedaron comprobados. El nombre de la cola es `sample-sample-item-created`. Además se encontró y corrigió un error de serialización de `Guid` en MongoDB. Ver [06-punto-de-control-local](../06-punto-de-control-local/README.md), 1.6 y 1.8.
+
 1.8.2 Puntos que se comprueban en el grupo 6:
 - 1.8.2.1 Que `POST` guarde el ítem y el mensaje del outbox en la misma transacción.
 - 1.8.2.2 Que los filtros de publicación escriban las cabeceras de tenant y correlación también cuando el mensaje pasa por el outbox. Es la suposición más importante sin comprobar del diseño.

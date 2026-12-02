@@ -28,6 +28,8 @@
 | 18 | Réplicas por perfil de Compose | Variable `SAMPLE_REPLICAS`, que fijan los scripts | Compose no permite variar `replicas` según el perfil | Servicio duplicado `sample-2` |
 | 19 | Puertos en la VM | Solo Gateway y los dos paneles | Las bases de datos y los servicios quedan dentro de la red Docker | Publicar todo |
 | 20 | RabbitMQ | 4.2 en lugar de 3.x | La línea 3.13 ya no tiene soporte de la comunidad | Mantener 3.13 |
+| 21 | `Guid` en MongoDB | Representación estándar (UUID, subtipo 4), registrada en `AddMongo` | El driver 3.x la exige; es el formato interoperable | Representación heredada de C# (subtipo 3) |
+| 22 | Reproceso de la cola de errores | Plugin shovel de RabbitMQ, a mano | Sin código adicional; se usa poco | Consumidor propio de reproceso |
 
 ## 1.3 Decisión con riesgo conocido: .NET 9
 
