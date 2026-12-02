@@ -74,7 +74,7 @@
 
 1.6.2 `design.md` del Spec 0: aprobado.
 
-1.6.3 `tasks.md` del Spec 0: aprobado. Grupos 1 a 4 completados y documentados en `docs/`. Los grupos 1 a 3 solo compilan: nada se ha ejecutado contra las bases de datos ni el broker. El grupo 4 (Gateway) se probó en ejecución con un servidor de eco en lugar de `Sample`. Siguiente: grupo 5 (Dockerfiles, Docker Compose y scripts).
+1.6.3 `tasks.md` del Spec 0: aprobado. Grupos 1 a 5 completados y documentados en `docs/`. Los grupos 1 a 3 solo compilan: nada se ha ejecutado contra las bases de datos ni el broker. El grupo 4 (Gateway) se probó en ejecución con un servidor de eco en lugar de `Sample`. El grupo 5 validó la configuración de Compose y construyó las imágenes, pero no levantó los contenedores. Siguiente: grupo 6 (punto de control: levantar el perfil `core` y probar el flujo completo).
 
 1.6.4 Versiones fijadas por licencia y compatibilidad con .NET 9 (ver `Directory.Packages.props`): MediatR 12.5.0, MassTransit 8.5.12, EF Core 9.0.23, OpenTelemetry 1.18.0 (las versiones 1.19 o superiores exigen paquetes Microsoft.Extensions 11), YARP 2.3.0. No subirlas sin revisar licencia y compatibilidad.
 
@@ -84,4 +84,8 @@
 
 1.6.7 Puertos locales sin Docker: Gateway 5000, `Sample` 5101. En contenedor, todos escuchan en 8080. El Gateway usa el resolver DNS de YARP en Docker y la política `HealthyAndUnknown` (503 si no hay destinos sanos).
 
-1.6.8 Actualizar esta sección al cambiar el estado de un Spec.
+1.6.8 Contenedores: `infra/docker-compose.yml` (perfiles `infra`, `core`, `full`), override de desarrollo y `infra/.env` (no versionado; cada laptop crea el suyo desde `.env.example`). Laptop A: `powershell -ExecutionPolicy Bypass -File infra\scripts\deploy.ps1 core`. VM: `bash infra/scripts/deploy.sh full`. Puertos publicados: Gateway 8080, RabbitMQ 15672, observabilidad 18888.
+
+1.6.9 En la laptop A, Docker Desktop 4.97 está instalado por usuario en `%LOCALAPPDATA%\Programs\DockerDesktop\Docker Desktop.exe`. Si `docker info` falla, hay que iniciarlo desde esa ruta.
+
+1.6.10 Actualizar esta sección al cambiar el estado de un Spec.

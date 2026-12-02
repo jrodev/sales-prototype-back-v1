@@ -1,0 +1,207 @@
+# Plataforma de ventas: infraestructura y servicios.
+# Ver docs/05-infraestructura-contenedores/ para el detalle.
+#
+# Perfiles:
+#   infra -> solo SQL Server, MongoDB, Redis, RabbitMQ y panel de observabilidad
+#   core  -> infra + Gateway + 1 instancia de Sample (perfil reducido)
+#   full  -> igual que core; el script de despliegue fija SAMPLE_REPLICAS=2
+#
+# Uso (desde la carpeta infra):
+#   docker compose --profile core up -d --build
+# En la VM se usa solo este archivo:  docker compose -f docker-compose.yml --profile full up -d --build
+#
+# Las variables (${...}) se leen de infra/.env. Copiar .env.example a .env y cambiar las contraseñas.
+
+name: sales
+
+x-dotnet-service: &dotnet-service
+  restart: unless-stopped
+  networks: [sales]
+  environment: &dotnet-env
+    ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://observability:18889
+    OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+
+services:
+
+  # ---------------------------------------------------------------- Infraestructura
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:${MSSQL_IMAGE_TAG:-2022-latest}
+    platform: linux/amd64
+    profiles: [infra, core, full]
+    restart: unless-stopped
+    networks: [sales]
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Defina MSSQL_SA_PASSWORD en infra/.env}
+      # Memoria interna de SQL Server por debajo del límite del contenedor.
+      MSSQL_MEMORY_LIMIT_MB: "1536"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 2048M
+
+  mongo:
+    image: mongo:${MONGO_IMAGE_TAG:-8.0}
+    profiles: [infra, core, full]
+    restart: unless-stopped
+    networks: [sales]
+    # Replica set de un nodo: habilita transacciones y deja el código listo para varios nodos.
+    # Caché de WiredTiger limitada para que el contenedor quepa en 512 MB.
+    command: ["--replSet", "rs0", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - mongo-data:/data/db
+    # El health check inicializa el replica set la primera vez y después solo comprueba su estado.
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  redis:
+    image: redis:${REDIS_IMAGE_TAG:-7.4-alpine}
+    profiles: [infra, core, full]
+    restart: unless-stopped
+    networks: [sales]
+    # Solo caché: sin persistencia y con expulsión LRU al llegar al tope de memoria.
+    command:
+      - redis-server
+      - --requirepass
+      - ${REDIS_PASSWORD:?Defina REDIS_PASSWORD en infra/.env}
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 200mb
+      - --maxmemory-policy
+      - allkeys-lru
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  rabbitmq:
+    image: rabbitmq:${RABBITMQ_IMAGE_TAG:-4.2-management}
+    profiles: [infra, core, full]
+    restart: unless-stopped
+    networks: [sales]
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Defina RABBITMQ_USER en infra/.env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Defina RABBITMQ_PASSWORD en infra/.env}
+    ports:
+      # Panel de administración (colas, colas de error).
+      - "${RABBITMQ_UI_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  observability:
+    # .NET Aspire Dashboard: logs, trazas y métricas por OTLP en un solo contenedor.
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:${ASPIRE_DASHBOARD_TAG:-13.6}
+    profiles: [infra, core, full]
+    restart: unless-stopped
+    networks: [sales]
+    ports:
+      - "${OBSERVABILITY_UI_PORT:-18888}:18888"
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  # ---------------------------------------------------------------- Servicios
+
+  sample:
+    <<: *dotnet-service
+    image: sales/sample:${IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: src/Services/Sample/Sales.Sample.Api/Dockerfile
+      args:
+        DOTNET_VERSION: ${DOTNET_VERSION:-9.0}
+    platform: linux/amd64
+    profiles: [core, full]
+    environment:
+      <<: *dotnet-env
+      ApplyMigrationsOnStartup: "true"
+      ConnectionStrings__WriteConnection: "Server=sqlserver,1433;Database=SalesSample;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+      ConnectionStrings__Mongo: "mongodb://mongo:27017/?replicaSet=rs0"
+      ConnectionStrings__Redis: "redis:6379,password=${REDIS_PASSWORD},abortConnect=false"
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Username: ${RABBITMQ_USER}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+    # Sin puertos publicados: solo es accesible a través del Gateway (diseño 1.8.7).
+    depends_on:
+      sqlserver: { condition: service_healthy }
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    deploy:
+      replicas: ${SAMPLE_REPLICAS:-1}
+      resources:
+        limits:
+          memory: 256M
+
+  gateway:
+    <<: *dotnet-service
+    image: sales/gateway:${IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: src/Gateway/Sales.Gateway/Dockerfile
+      args:
+        DOTNET_VERSION: ${DOTNET_VERSION:-9.0}
+    platform: linux/amd64
+    profiles: [core, full]
+    environment:
+      <<: *dotnet-env
+      Gateway__UseDnsDestinationResolver: "true"
+      ReverseProxy__Clusters__sample__Destinations__sample__Address: http://sample:8080
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      - sample
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+networks:
+  sales:
+    name: sales
+
+volumes:
+  sqlserver-data:
+  mongo-data:
+  rabbitmq-data:

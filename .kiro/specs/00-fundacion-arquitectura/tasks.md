@@ -74,16 +74,16 @@
   - [x] 4.3 Generar y propagar `X-Correlation-Id`, y reenviar `X-Tenant-Id`.
     - Requisitos: 1.4.2.4. Diseño: 1.6.5, 1.6.6.
 
-- [ ] 5. Infraestructura y contenedores
-  - [ ] 5.1 Crear Dockerfiles de varias etapas para `Sample` y `Gateway`, con `ARG DOTNET_VERSION` y usuario sin privilegios.
+- [x] 5. Infraestructura y contenedores
+  - [x] 5.1 Crear Dockerfiles de varias etapas para `Sample` y `Gateway`, con `ARG DOTNET_VERSION` y usuario sin privilegios.
     - Requisitos: 1.4.9.2, 1.4.1.8. Diseño: 1.12.3.
-  - [ ] 5.2 Crear `infra/docker-compose.yml` con SQL Server, MongoDB (replica set `rs0` de un nodo, con su inicialización), Redis, RabbitMQ y Aspire Dashboard, con los límites de memoria de 1.12.2.
+  - [x] 5.2 Crear `infra/docker-compose.yml` con SQL Server, MongoDB (replica set `rs0` de un nodo, con su inicialización), Redis, RabbitMQ y Aspire Dashboard, con los límites de memoria de 1.12.2.
     - Requisitos: 1.4.9.1, 1.4.11.1, 1.4.11.9. Diseño: 1.9.5, 1.12.1, 1.12.2.
-  - [ ] 5.3 Añadir al Compose los servicios `gateway` y `sample`, con los perfiles `infra`, `core` y `full` (este último con dos réplicas de `Sample`).
+  - [x] 5.3 Añadir al Compose los servicios `gateway` y `sample`, con los perfiles `infra`, `core` y `full` (este último con dos réplicas de `Sample`).
     - Requisitos: 1.4.2.2, 1.4.11.6, 1.4.11.10. Diseño: 1.12.1.2.
-  - [ ] 5.4 Crear `docker-compose.override.yml` para desarrollo y `infra/.env.example` con todas las variables (versión de .NET, contraseñas, puertos).
+  - [x] 5.4 Crear `docker-compose.override.yml` para desarrollo y `infra/.env.example` con todas las variables (versión de .NET, contraseñas, puertos).
     - Requisitos: 1.4.9.3, 1.4.11.3, 1.4.11.8. Diseño: 1.12.4.
-  - [ ] 5.5 Crear `infra/scripts/deploy.sh` (con verificación de memoria) y `deploy.ps1`.
+  - [x] 5.5 Crear `infra/scripts/deploy.sh` (con verificación de memoria) y `deploy.ps1`.
     - Requisitos: 1.4.11.3, 1.4.11.7. Diseño: 1.12.5.
 
 - [ ] 6. Punto de control: ejecución local

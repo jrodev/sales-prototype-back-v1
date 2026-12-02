@@ -1,0 +1,8 @@
+# Normaliza los finales de línea al guardar en Git.
+* text=auto
+
+# Los scripts de Linux deben tener LF: con CRLF fallan en la VM Ubuntu ("bad interpreter").
+*.sh text eol=lf
+
+# Los scripts de Windows mantienen CRLF.
+*.ps1 text eol=crlf

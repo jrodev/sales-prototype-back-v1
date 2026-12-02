@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker Compose · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="../03-servicio-sample/index.html">Resumen</a></li><li><a href="../03-servicio-sample/api.html">API de Sample</a></li><li><a href="../03-servicio-sample/application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="../03-servicio-sample/infrastructure.html">Infraestructura de Sample</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 4: API Gateway con YARP</div><ul><li><a href="../04-api-gateway/index.html">Resumen</a></li><li><a href="../04-api-gateway/codigo.html">Código del Gateway</a></li><li><a href="../04-api-gateway/configuracion.html">Configuración del Gateway</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 5: infraestructura y contenedores</div><ul><li><a href="index.html">Resumen</a></li><li><a href="despliegue.html">Scripts de despliegue y configuración</a></li><li><a class="active" href="docker-compose.html">Docker Compose</a></li><li><a href="imagenes.html">Imágenes de los servicios .NET</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-docker-compose"><a class="anchor" href="#1-docker-compose" aria-hidden="true">#</a>1. Docker Compose</h1>
+<h2 id="1-1-archivos"><a class="anchor" href="#1-1-archivos" aria-hidden="true">#</a>1.1 Archivos</h2>
+<div class="table-wrap"><table><thead><tr><th>Archivo</th><th>Uso</th><th>Se versiona</th></tr></thead><tbody>
+<tr><td><code>infra/docker-compose.yml</code></td><td>Definición base de todos los contenedores. Es lo único que se usa en la VM</td><td>Sí</td></tr>
+<tr><td><code>infra/docker-compose.override.yml</code></td><td>Solo desarrollo: publica los puertos de las bases de datos en <code>127.0.0.1</code></td><td>Sí</td></tr>
+<tr><td><code>infra/.env.example</code></td><td>Plantilla de variables, con contraseñas de ejemplo</td><td>Sí</td></tr>
+<tr><td><code>infra/.env</code></td><td>Variables reales de cada equipo</td><td>No (<code>.gitignore</code>)</td></tr>
+</tbody></table></div>
+<p>1.1.1 Compose aplica <code>docker-compose.override.yml</code> de forma automática cuando se ejecuta desde <code>infra/</code> sin <code>-f</code>. En la VM, <code>deploy.sh</code> usa <code>-f docker-compose.yml</code>, de modo que el archivo de desarrollo no se aplica.</p>
+<p>1.1.2 El proyecto de Compose se llama <code>sales</code>, y todos los contenedores comparten la red <code>sales</code>.</p>
+<h2 id="1-2-contenedores"><a class="anchor" href="#1-2-contenedores" aria-hidden="true">#</a>1.2 Contenedores</h2>
+<div class="table-wrap"><table><thead><tr><th>Servicio</th><th>Imagen</th><th>Rol</th><th>Perfiles</th></tr></thead><tbody>
+<tr><td><code>sqlserver</code></td><td><code>mcr.microsoft.com/mssql/server:2022-latest</code></td><td>Escritura (comandos)</td><td>infra, core, full</td></tr>
+<tr><td><code>mongo</code></td><td><code>mongo:8.0</code></td><td>Modelos de lectura (consultas)</td><td>infra, core, full</td></tr>
+<tr><td><code>redis</code></td><td><code>redis:7.4-alpine</code></td><td>Caché</td><td>infra, core, full</td></tr>
+<tr><td><code>rabbitmq</code></td><td><code>rabbitmq:4.2-management</code></td><td>Broker de eventos</td><td>infra, core, full</td></tr>
+<tr><td><code>observability</code></td><td><code>mcr.microsoft.com/dotnet/aspire-dashboard:13.6</code></td><td>Logs, trazas y métricas (OTLP)</td><td>infra, core, full</td></tr>
+<tr><td><code>sample</code></td><td><code>sales/sample:local</code> (se construye)</td><td>Servicio plantilla</td><td>core, full</td></tr>
+<tr><td><code>gateway</code></td><td><code>sales/gateway:local</code> (se construye)</td><td>Punto de entrada</td><td>core, full</td></tr>
+</tbody></table></div>
+<p>1.2.1 Las versiones se pueden cambiar en <code>.env</code> (<code>MSSQL_IMAGE_TAG</code>, <code>MONGO_IMAGE_TAG</code>, etc.) sin editar el Compose.</p>
+<h2 id="1-3-perfiles"><a class="anchor" href="#1-3-perfiles" aria-hidden="true">#</a>1.3 Perfiles</h2>
+<pre class="mermaid">flowchart TB
+    subgraph infra[Perfil infra]
+        SQL[(sqlserver)]
+        MG[(mongo)]
+        RD[(redis)]
+        MQ{{rabbitmq}}
+        OB[observability]
+    end
+    subgraph core[Perfil core = infra +]
+        GW[gateway]
+        S1[sample x1]
+    end
+    subgraph full[Perfil full = core con]
+        S2[sample x2]
+    end</pre>
+<div class="table-wrap"><table><thead><tr><th>Perfil</th><th>Contenido</th><th>Uso</th><th>Memoria de contenedores</th></tr></thead><tbody>
+<tr><td><code>infra</code></td><td>Solo infraestructura</td><td>Ejecutar los servicios .NET desde el IDE contra contenedores</td><td>3584 MB</td></tr>
+<tr><td><code>core</code></td><td>infra + Gateway + 1 réplica de Sample</td><td>Perfil reducido para equipos con pocos recursos (criterio 1.4.11.10)</td><td>4096 MB</td></tr>
+<tr><td><code>full</code></td><td>core con 2 réplicas de Sample</td><td>Probar el balanceo de carga (criterio 1.4.11.6)</td><td>4352 MB</td></tr>
+</tbody></table></div>
+<p>1.3.1 Compose no permite variar el número de réplicas por perfil. Por eso <code>sample</code> usa <code>replicas: ${SAMPLE_REPLICAS:-1}</code>, y los scripts fijan <code>SAMPLE_REPLICAS=2</code> en el perfil <code>full</code>. Si se ejecuta Compose a mano con <code>--profile full</code>, hay que fijar la variable o usar <code>--scale sample=2</code>.</p>
+<h2 id="1-4-orden-de-arranque"><a class="anchor" href="#1-4-orden-de-arranque" aria-hidden="true">#</a>1.4 Orden de arranque</h2>
+<pre class="mermaid">flowchart LR
+    SQL[(sqlserver)] --&gt;|healthy| S[sample]
+    MG[(mongo)] --&gt;|healthy| S
+    RD[(redis)] --&gt;|healthy| S
+    MQ{{rabbitmq}} --&gt;|healthy| S
+    S --&gt;|started| G[gateway]</pre>
+<p>1.4.1 <code>sample</code> espera a que las cuatro dependencias pasen su health check (<code>condition: service_healthy</code>). Además, al arrancar reintenta las migraciones hasta 12 veces (grupo 3).</p>
+<p>1.4.2 <code>gateway</code> solo espera a que <code>sample</code> se haya iniciado. No necesita más, porque sus sondeos de <code>/health/ready</code> retiran las instancias que todavía no están listas.</p>
+<h2 id="1-5-health-checks-de-los-contenedores"><a class="anchor" href="#1-5-health-checks-de-los-contenedores" aria-hidden="true">#</a>1.5 Health checks de los contenedores</h2>
+<div class="table-wrap"><table><thead><tr><th>Servicio</th><th>Comprobación</th></tr></thead><tbody>
+<tr><td><code>sqlserver</code></td><td><code>sqlcmd ... -Q &#39;SELECT 1&#39;</code> con la contraseña de <code>sa</code></td></tr>
+<tr><td><code>mongo</code></td><td><code>mongosh</code>: comprueba <code>rs.status()</code> y, si el replica set no existe, ejecuta <code>rs.initiate</code></td></tr>
+<tr><td><code>redis</code></td><td><code>redis-cli ping</code> (la contraseña llega por <code>REDISCLI_AUTH</code>)</td></tr>
+<tr><td><code>rabbitmq</code></td><td><code>rabbitmq-diagnostics -q ping</code></td></tr>
+</tbody></table></div>
+<p>1.5.1 Los contenedores .NET no tienen health check de Docker: la imagen <code>aspnet</code> no incluye <code>curl</code> ni <code>wget</code>. Su salud la vigila el Gateway con <code>/health/ready</code>.</p>
+<p>1.5.2 El replica set de MongoDB se inicializa dentro del health check. Es una técnica común que evita un contenedor o script de inicialización aparte. El primer <code>rs.initiate</code> ocurre en el primer sondeo, y desde entonces el check solo lee el estado.</p>
+<h2 id="1-6-limites-de-memoria"><a class="anchor" href="#1-6-limites-de-memoria" aria-hidden="true">#</a>1.6 Límites de memoria</h2>
+<div class="table-wrap"><table><thead><tr><th>Contenedor</th><th>Límite</th><th>Ajuste interno</th></tr></thead><tbody>
+<tr><td><code>sqlserver</code></td><td>2048 MB</td><td><code>MSSQL_MEMORY_LIMIT_MB=1536</code>, para que SQL Server no choque con el límite del contenedor</td></tr>
+<tr><td><code>mongo</code></td><td>512 MB</td><td><code>--wiredTigerCacheSizeGB 0.25</code></td></tr>
+<tr><td><code>redis</code></td><td>256 MB</td><td><code>--maxmemory 200mb</code> con expulsión <code>allkeys-lru</code></td></tr>
+<tr><td><code>rabbitmq</code></td><td>512 MB</td><td>RabbitMQ detecta el límite del contenedor</td></tr>
+<tr><td><code>observability</code></td><td>256 MB</td><td></td></tr>
+<tr><td><code>gateway</code></td><td>256 MB</td><td>.NET ajusta el recolector de memoria al límite del contenedor</td></tr>
+<tr><td><code>sample</code> (por réplica)</td><td>256 MB</td><td>Igual que <code>gateway</code></td></tr>
+</tbody></table></div>
+<pre class="mermaid">pie showData title Memoria del perfil full en la VM de 8 GB (MB)
+    &quot;sqlserver&quot; : 2048
+    &quot;mongo&quot; : 512
+    &quot;rabbitmq&quot; : 512
+    &quot;redis&quot; : 256
+    &quot;observability&quot; : 256
+    &quot;gateway&quot; : 256
+    &quot;sample x2&quot; : 512
+    &quot;Libre para el sistema y servicios futuros&quot; : 3840</pre>
+<p>1.6.1 El total del perfil <code>full</code> es 4352 MB, igual al presupuesto del diseño (1.12.2). Quedan unos 3,8 GB para Ubuntu, Docker y la compilación de imágenes en la VM.</p>
+<h2 id="1-7-puertos-publicados"><a class="anchor" href="#1-7-puertos-publicados" aria-hidden="true">#</a>1.7 Puertos publicados</h2>
+<div class="table-wrap"><table><thead><tr><th>Puerto del host</th><th>Servicio</th><th>VM (<code>deploy.sh</code>)</th><th>Laptop (con override)</th></tr></thead><tbody>
+<tr><td>8080</td><td>Gateway (<code>GATEWAY_PORT</code>)</td><td>Sí</td><td>Sí</td></tr>
+<tr><td>15672</td><td>Panel de RabbitMQ</td><td>Sí</td><td>Sí</td></tr>
+<tr><td>18888</td><td>Panel de observabilidad</td><td>Sí</td><td>Sí</td></tr>
+<tr><td>14330</td><td>SQL Server</td><td>No</td><td>Sí, solo <code>127.0.0.1</code></td></tr>
+<tr><td>27017</td><td>MongoDB</td><td>No</td><td>Sí, solo <code>127.0.0.1</code></td></tr>
+<tr><td>6379</td><td>Redis</td><td>No</td><td>Sí, solo <code>127.0.0.1</code></td></tr>
+<tr><td>5672</td><td>RabbitMQ (AMQP)</td><td>No</td><td>Sí, solo <code>127.0.0.1</code></td></tr>
+</tbody></table></div>
+<p>1.7.1 <code>sample</code> nunca publica puertos: solo se llega a él a través del Gateway (diseño 1.8.7). Es necesario mientras el tenant venga en una cabecera sin firmar.</p>
+<p>1.7.2 SQL Server se publica en 14330, no en 1433, para no chocar con una instancia de SQL Server instalada en Windows.</p>
+<h2 id="1-8-configuracion-de-los-servicios-net"><a class="anchor" href="#1-8-configuracion-de-los-servicios-net" aria-hidden="true">#</a>1.8 Configuración de los servicios .NET</h2>
+<p>1.8.1 Los servicios reciben su configuración por variables de entorno, que sustituyen a <code>appsettings.json</code> (<code>__</code> separa los niveles).</p>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>Valor en Compose</th></tr></thead><tbody>
+<tr><td><code>ConnectionStrings__WriteConnection</code></td><td><code>Server=sqlserver,1433;Database=SalesSample;User Id=sa;Password=...;Encrypt=True;TrustServerCertificate=True</code></td></tr>
+<tr><td><code>ConnectionStrings__Mongo</code></td><td><code>mongodb://mongo:27017/?replicaSet=rs0</code></td></tr>
+<tr><td><code>ConnectionStrings__Redis</code></td><td><code>redis:6379,password=...,abortConnect=false</code></td></tr>
+<tr><td><code>RabbitMq__Host</code>, <code>__Username</code>, <code>__Password</code></td><td><code>rabbitmq</code> y las credenciales de <code>.env</code></td></tr>
+<tr><td><code>ApplyMigrationsOnStartup</code></td><td><code>true</code></td></tr>
+<tr><td><code>OTEL_EXPORTER_OTLP_ENDPOINT</code></td><td><code>http://observability:18889</code> (gRPC)</td></tr>
+<tr><td><code>Gateway__UseDnsDestinationResolver</code></td><td><code>true</code> (solo Gateway)</td></tr>
+<tr><td><code>ReverseProxy__Clusters__sample__Destinations__sample__Address</code></td><td><code>http://sample:8080</code> (solo Gateway)</td></tr>
+</tbody></table></div>
+<p>1.8.2 <code>ASPNETCORE_ENVIRONMENT</code> es <code>Production</code> en la VM. El override lo cambia a <code>Development</code> para <code>sample</code> en la laptop.</p>
+<h2 id="1-9-volumenes"><a class="anchor" href="#1-9-volumenes" aria-hidden="true">#</a>1.9 Volúmenes</h2>
+<div class="table-wrap"><table><thead><tr><th>Volumen</th><th>Contenido</th></tr></thead><tbody>
+<tr><td><code>sales_sqlserver-data</code></td><td>Bases de datos de SQL Server</td></tr>
+<tr><td><code>sales_mongo-data</code></td><td>Datos de MongoDB</td></tr>
+<tr><td><code>sales_rabbitmq-data</code></td><td>Definiciones y mensajes persistentes de RabbitMQ</td></tr>
+</tbody></table></div>
+<p>1.9.1 Redis no tiene volumen, porque la caché solo guarda datos reconstruibles.</p>
+<p>1.9.2 <code>deploy.sh down</code> conserva los volúmenes. Para borrar todos los datos: <code>docker compose -f docker-compose.yml --profile full down -v</code> (irreversible).</p>
+<h2 id="1-10-riesgos-aceptados-en-el-entorno-de-pruebas"><a class="anchor" href="#1-10-riesgos-aceptados-en-el-entorno-de-pruebas" aria-hidden="true">#</a>1.10 Riesgos aceptados en el entorno de pruebas</h2>
+<div class="table-wrap"><table><thead><tr><th>Riesgo</th><th>Motivo</th><th>Cuándo se corrige</th></tr></thead><tbody>
+<tr><td>Los servicios usan el usuario <code>sa</code> de SQL Server</td><td>Evita un script de creación de usuarios en esta fase</td><td>Antes de producción: un usuario por servicio con permisos mínimos</td></tr>
+<tr><td>MongoDB sin autenticación</td><td>Con replica set, la autenticación exige un archivo de clave compartido</td><td>Antes de producción. Mitigación: MongoDB no se publica en la VM y en la laptop solo en <code>127.0.0.1</code></td></tr>
+<tr><td><code>TrustServerCertificate=True</code></td><td>SQL Server en contenedor usa un certificado autofirmado</td><td>En producción, certificado válido</td></tr>
+<tr><td>Paneles de RabbitMQ y de observabilidad publicados en la VM</td><td>Se necesitan para las pruebas</td><td>Restringir con el firewall de la VM o no publicarlos</td></tr>
+<tr><td>Licencia de Redis 7.4 (RSALv2 o SSPL)</td><td>Ambas permiten el uso interno</td><td>Revisar antes de ofrecer la plataforma como servicio a terceros</td></tr>
+</tbody></table></div>
+
+    </article>
+    <footer class="footer">Generado el 2 de diciembre de 2026 desde <code>docs/05-infraestructura-contenedores/docker-compose.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-archivos">1.1 Archivos</a></li><li><a href="#1-2-contenedores">1.2 Contenedores</a></li><li><a href="#1-3-perfiles">1.3 Perfiles</a></li><li><a href="#1-4-orden-de-arranque">1.4 Orden de arranque</a></li><li><a href="#1-5-health-checks-de-los-contenedores">1.5 Health checks de los contenedores</a></li><li><a href="#1-6-limites-de-memoria">1.6 Límites de memoria</a></li><li><a href="#1-7-puertos-publicados">1.7 Puertos publicados</a></li><li><a href="#1-8-configuracion-de-los-servicios-net">1.8 Configuración de los servicios .NET</a></li><li><a href="#1-9-volumenes">1.9 Volúmenes</a></li><li><a href="#1-10-riesgos-aceptados-en-el-entorno-de-pruebas">1.10 Riesgos aceptados en el entorno de pruebas</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

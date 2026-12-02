@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imágenes de los servicios .NET · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="../03-servicio-sample/index.html">Resumen</a></li><li><a href="../03-servicio-sample/api.html">API de Sample</a></li><li><a href="../03-servicio-sample/application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="../03-servicio-sample/infrastructure.html">Infraestructura de Sample</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 4: API Gateway con YARP</div><ul><li><a href="../04-api-gateway/index.html">Resumen</a></li><li><a href="../04-api-gateway/codigo.html">Código del Gateway</a></li><li><a href="../04-api-gateway/configuracion.html">Configuración del Gateway</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 5: infraestructura y contenedores</div><ul><li><a href="index.html">Resumen</a></li><li><a href="despliegue.html">Scripts de despliegue y configuración</a></li><li><a href="docker-compose.html">Docker Compose</a></li><li><a class="active" href="imagenes.html">Imágenes de los servicios .NET</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-imagenes-de-los-servicios-net"><a class="anchor" href="#1-imagenes-de-los-servicios-net" aria-hidden="true">#</a>1. Imágenes de los servicios .NET</h1>
+<h2 id="1-1-archivos"><a class="anchor" href="#1-1-archivos" aria-hidden="true">#</a>1.1 Archivos</h2>
+<div class="table-wrap"><table><thead><tr><th>Archivo</th><th>Imagen</th></tr></thead><tbody>
+<tr><td><code>src/Services/Sample/Sales.Sample.Api/Dockerfile</code></td><td><code>sales/sample</code></td></tr>
+<tr><td><code>src/Gateway/Sales.Gateway/Dockerfile</code></td><td><code>sales/gateway</code></td></tr>
+<tr><td><code>.dockerignore</code> (raíz)</td><td>Excluye lo que no hace falta para compilar</td></tr>
+</tbody></table></div>
+<p>1.1.1 El contexto de construcción es la raíz del repositorio, porque los proyectos necesitan <code>global.json</code>, <code>Directory.Build.props</code>, <code>Directory.Packages.props</code> y los BuildingBlocks.</p>
+<h2 id="1-2-etapas"><a class="anchor" href="#1-2-etapas" aria-hidden="true">#</a>1.2 Etapas</h2>
+<pre class="mermaid">flowchart LR
+    subgraph build[Etapa build: sdk 9.0]
+        A[Copiar props y .csproj] --&gt; B[dotnet restore]
+        B --&gt; C[Copiar código]
+        C --&gt; D[dotnet publish -c Release]
+    end
+    subgraph final[Etapa final: aspnet 9.0]
+        E[Copiar /app/publish] --&gt; F[USER app sin privilegios]
+        F --&gt; G[dotnet Sales.*.dll en :8080]
+    end
+    D --&gt; E</pre>
+<div class="table-wrap"><table><thead><tr><th>Etapa</th><th>Imagen base</th><th>Qué hace</th></tr></thead><tbody>
+<tr><td><code>build</code></td><td><code>mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION}</code></td><td>Restaura y publica en modo Release</td></tr>
+<tr><td><code>final</code></td><td><code>mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION}</code></td><td>Solo el runtime y la aplicación publicada</td></tr>
+</tbody></table></div>
+<p>1.2.1 La imagen final no contiene el SDK ni el código fuente.</p>
+<h2 id="1-3-cache-de-capas"><a class="anchor" href="#1-3-cache-de-capas" aria-hidden="true">#</a>1.3 Caché de capas</h2>
+<p>1.3.1 Primero se copian solo los archivos de configuración y los <code>.csproj</code>, y se ejecuta <code>dotnet restore</code>. Luego se copia el código. Así, un cambio de código no vuelve a descargar los paquetes NuGet: Docker reutiliza la capa del <code>restore</code> mientras los <code>.csproj</code> no cambien.</p>
+<p>1.3.2 Al agregar un proyecto nuevo a un servicio, hay que añadir su línea <code>COPY .../*.csproj</code> en el Dockerfile.</p>
+<h2 id="1-4-version-de-net"><a class="anchor" href="#1-4-version-de-net" aria-hidden="true">#</a>1.4 Versión de .NET</h2>
+<p>1.4.1 Ambos Dockerfiles empiezan con <code>ARG DOTNET_VERSION=9.0</code>. Compose pasa el valor de <code>DOTNET_VERSION</code> del <code>.env</code>. Para migrar a .NET 10 se cambia ese valor (además de <code>Directory.Build.props</code> y <code>global.json</code>), sin editar los Dockerfiles (criterio 1.4.1.8).</p>
+<h2 id="1-5-seguridad"><a class="anchor" href="#1-5-seguridad" aria-hidden="true">#</a>1.5 Seguridad</h2>
+<div class="table-wrap"><table><thead><tr><th>Medida</th><th>Detalle</th></tr></thead><tbody>
+<tr><td>Usuario sin privilegios</td><td><code>USER $APP_UID</code>: usuario <code>app</code> que traen las imágenes oficiales de .NET</td></tr>
+<tr><td>Puerto no privilegiado</td><td>8080 (<code>ASPNETCORE_HTTP_PORTS</code>)</td></tr>
+<tr><td>Sin secretos en la imagen</td><td>Las contraseñas llegan por variables de entorno en tiempo de ejecución</td></tr>
+<tr><td><code>.dockerignore</code></td><td>Excluye <code>.env</code>, <code>.git</code>, <code>.kiro</code>, <code>docs</code>, <code>bin</code> y <code>obj</code> del contexto</td></tr>
+</tbody></table></div>
+<h2 id="1-6-plataforma"><a class="anchor" href="#1-6-plataforma" aria-hidden="true">#</a>1.6 Plataforma</h2>
+<p>1.6.1 Las imágenes se construyen para <code>linux/amd64</code> (<code>platform</code> en Compose). La laptop, la VM y la imagen de SQL Server son x64. SQL Server no publica imagen ARM, así que un equipo ARM no podría ejecutar el perfil completo de forma nativa.</p>
+<h2 id="1-7-construccion-manual"><a class="anchor" href="#1-7-construccion-manual" aria-hidden="true">#</a>1.7 Construcción manual</h2>
+<div class="code-block"><span class="code-lang">powershell</span><pre><code class="language-powershell">docker build -f src/Services/Sample/Sales.Sample.Api/Dockerfile -t sales/sample:local .
+docker build -f src/Gateway/Sales.Gateway/Dockerfile -t sales/gateway:local .</code></pre></div>
+<p>1.7.1 Normalmente no hace falta: <code>deploy.sh</code> y <code>deploy.ps1</code> usan <code>up --build</code>.</p>
+
+    </article>
+    <footer class="footer">Generado el 2 de diciembre de 2026 desde <code>docs/05-infraestructura-contenedores/imagenes.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-archivos">1.1 Archivos</a></li><li><a href="#1-2-etapas">1.2 Etapas</a></li><li><a href="#1-3-cache-de-capas">1.3 Caché de capas</a></li><li><a href="#1-4-version-de-net">1.4 Versión de .NET</a></li><li><a href="#1-5-seguridad">1.5 Seguridad</a></li><li><a href="#1-6-plataforma">1.6 Plataforma</a></li><li><a href="#1-7-construccion-manual">1.7 Construcción manual</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

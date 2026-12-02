@@ -25,6 +25,9 @@
 | 15 | Documentación | `.md` y `.html` con diseño, por grupo | Preferencia del usuario | Solo `.md` |
 | 16 | Balanceo entre réplicas en Docker | Resolver DNS de YARP: un destino por IP | Sin él, YARP ve un solo destino y no puede repartir ni retirar réplicas concretas | Listar cada réplica a mano |
 | 17 | Gateway sin destinos sanos | `HealthyAndUnknown`: responde 503 | Cumple el criterio 1.4.2.3 (no enviar tráfico a instancias que fallan) | `HealthyOrPanic` (valor por defecto de YARP), que reintenta con todas |
+| 18 | Réplicas por perfil de Compose | Variable `SAMPLE_REPLICAS`, que fijan los scripts | Compose no permite variar `replicas` según el perfil | Servicio duplicado `sample-2` |
+| 19 | Puertos en la VM | Solo Gateway y los dos paneles | Las bases de datos y los servicios quedan dentro de la red Docker | Publicar todo |
+| 20 | RabbitMQ | 4.2 en lugar de 3.x | La línea 3.13 ya no tiene soporte de la comunidad | Mantener 3.13 |
 
 ## 1.3 Decisión con riesgo conocido: .NET 9
 

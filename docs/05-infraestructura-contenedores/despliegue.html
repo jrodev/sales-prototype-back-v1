@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scripts de despliegue y configuración · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="../03-servicio-sample/index.html">Resumen</a></li><li><a href="../03-servicio-sample/api.html">API de Sample</a></li><li><a href="../03-servicio-sample/application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="../03-servicio-sample/infrastructure.html">Infraestructura de Sample</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 4: API Gateway con YARP</div><ul><li><a href="../04-api-gateway/index.html">Resumen</a></li><li><a href="../04-api-gateway/codigo.html">Código del Gateway</a></li><li><a href="../04-api-gateway/configuracion.html">Configuración del Gateway</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 5: infraestructura y contenedores</div><ul><li><a href="index.html">Resumen</a></li><li><a class="active" href="despliegue.html">Scripts de despliegue y configuración</a></li><li><a href="docker-compose.html">Docker Compose</a></li><li><a href="imagenes.html">Imágenes de los servicios .NET</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-scripts-de-despliegue-y-configuracion"><a class="anchor" href="#1-scripts-de-despliegue-y-configuracion" aria-hidden="true">#</a>1. Scripts de despliegue y configuración</h1>
+<h2 id="1-1-dos-scripts-dos-entornos"><a class="anchor" href="#1-1-dos-scripts-dos-entornos" aria-hidden="true">#</a>1.1 Dos scripts, dos entornos</h2>
+<div class="table-wrap"><table><thead><tr><th>Script</th><th>Entorno</th><th>Archivos de Compose</th><th>Puertos de bases de datos</th></tr></thead><tbody>
+<tr><td><code>infra/scripts/deploy.sh</code></td><td>VM Ubuntu 22.04 (laptop B)</td><td>Solo <code>docker-compose.yml</code></td><td>No se publican</td></tr>
+<tr><td><code>infra/scripts/deploy.ps1</code></td><td>Laptop con Docker Desktop (laptop A)</td><td><code>docker-compose.yml</code> + <code>docker-compose.override.yml</code></td><td>Publicados en <code>127.0.0.1</code></td></tr>
+</tbody></table></div>
+<pre class="mermaid">flowchart LR
+    GH[(GitHub)] --&gt;|git pull| A[Laptop A: Windows + Docker Desktop]
+    GH --&gt;|git pull| B[Laptop B: VM Ubuntu en VirtualBox]
+    A --&gt;|deploy.ps1 core| DA[Contenedores de desarrollo]
+    B --&gt;|deploy.sh full| DB[Contenedores de prueba]</pre>
+<p>1.1.1 Las dos laptops construyen sus propias imágenes a partir del mismo código. No se usa un registro de imágenes (criterio 1.4.11.7).</p>
+<h2 id="1-2-acciones"><a class="anchor" href="#1-2-acciones" aria-hidden="true">#</a>1.2 Acciones</h2>
+<div class="table-wrap"><table><thead><tr><th>Acción</th><th>Qué hace</th></tr></thead><tbody>
+<tr><td><code>infra</code></td><td>Levanta solo la infraestructura</td></tr>
+<tr><td><code>core</code></td><td>Infraestructura, Gateway y 1 réplica de Sample</td></tr>
+<tr><td><code>full</code></td><td>Igual que <code>core</code>, con 2 réplicas de Sample</td></tr>
+<tr><td><code>status</code></td><td>Muestra el estado de los contenedores</td></tr>
+<tr><td><code>logs [servicio]</code></td><td>Sigue los logs (todos o de un servicio)</td></tr>
+<tr><td><code>down</code></td><td>Detiene y elimina los contenedores. Conserva los datos</td></tr>
+</tbody></table></div>
+<p>1.2.1 <code>infra</code>, <code>core</code> y <code>full</code> ejecutan <code>docker compose up -d --build --remove-orphans</code>: construyen las imágenes que cambiaron y eliminan los contenedores que ya no pertenecen al perfil.</p>
+<h2 id="1-3-verificaciones-antes-de-desplegar"><a class="anchor" href="#1-3-verificaciones-antes-de-desplegar" aria-hidden="true">#</a>1.3 Verificaciones antes de desplegar</h2>
+<div class="table-wrap"><table><thead><tr><th>Verificación</th><th><code>deploy.sh</code> (VM)</th><th><code>deploy.ps1</code> (laptop)</th></tr></thead><tbody>
+<tr><td>Docker instalado y en ejecución</td><td>Error si falta</td><td>Error si falta</td></tr>
+<tr><td>Existe <code>infra/.env</code></td><td>Error si falta</td><td>Error si falta</td></tr>
+<tr><td>Contraseñas de ejemplo (<code>Cambiar...</code>)</td><td><strong>Error</strong>: no despliega</td><td>Aviso: se acepta en desarrollo</td></tr>
+<tr><td>Memoria</td><td>Error si la RAM total no alcanza; aviso si la disponible es baja</td><td>Error si la memoria asignada a Docker Desktop no alcanza</td></tr>
+</tbody></table></div>
+<p>1.3.1 Memoria necesaria por perfil (contenedores más 1024 MB para el sistema):</p>
+<div class="table-wrap"><table><thead><tr><th>Perfil</th><th>Contenedores</th><th>Necesaria</th></tr></thead><tbody>
+<tr><td><code>infra</code></td><td>3584 MB</td><td>4608 MB</td></tr>
+<tr><td><code>core</code></td><td>4096 MB</td><td>5120 MB</td></tr>
+<tr><td><code>full</code></td><td>4352 MB</td><td>5376 MB</td></tr>
+</tbody></table></div>
+<p>1.3.2 En Windows, la memoria de Docker Desktop la define WSL2 y no es la RAM total de la laptop. Si no alcanza, se ajusta en <code>%UserProfile%\.wslconfig</code> (por ejemplo, <code>memory=8GB</code>) y se reinicia WSL con <code>wsl --shutdown</code>.</p>
+<h2 id="1-4-primer-uso-en-la-laptop-con-docker-desktop"><a class="anchor" href="#1-4-primer-uso-en-la-laptop-con-docker-desktop" aria-hidden="true">#</a>1.4 Primer uso en la laptop con Docker Desktop</h2>
+<div class="code-block"><span class="code-lang">powershell</span><pre><code class="language-powershell"># 1. Crear la configuración local (una sola vez)
+Copy-Item infra\.env.example infra\.env
+# 2. Editar infra\.env y cambiar las contraseñas
+# 3. Levantar el perfil reducido
+powershell -ExecutionPolicy Bypass -File infra\scripts\deploy.ps1 core</code></pre></div>
+<p>1.4.1 Se usa <code>-ExecutionPolicy Bypass</code> porque en esta laptop la política de PowerShell bloquea los scripts <code>.ps1</code>. Solo afecta a esa ejecución.</p>
+<h2 id="1-5-primer-uso-en-la-vm-ubuntu"><a class="anchor" href="#1-5-primer-uso-en-la-vm-ubuntu" aria-hidden="true">#</a>1.5 Primer uso en la VM Ubuntu</h2>
+<div class="code-block"><span class="code-lang">bash</span><pre><code class="language-bash">git pull
+cp infra/.env.example infra/.env
+nano infra/.env                 # cambiar las contraseñas
+bash infra/scripts/deploy.sh full</code></pre></div>
+<p>1.5.1 Se usa <code>bash infra/scripts/deploy.sh</code> para no depender del permiso de ejecución del archivo. Para ejecutarlo directamente: <code>chmod +x infra/scripts/deploy.sh</code> (o, antes del commit, <code>git add --chmod=+x infra/scripts/deploy.sh</code>).</p>
+<p>1.5.2 <code>.gitattributes</code> obliga a que los <code>.sh</code> tengan finales de línea LF. Con CRLF, bash falla en Linux con el error <code>bad interpreter</code>.</p>
+<p>1.5.3 La guía completa de la VM (instalación de Docker en Ubuntu 22.04 y red de VirtualBox) es la tarea 9.2.</p>
+<h2 id="1-6-actualizar-una-instalacion"><a class="anchor" href="#1-6-actualizar-una-instalacion" aria-hidden="true">#</a>1.6 Actualizar una instalación</h2>
+<div class="code-block"><span class="code-lang">bash</span><pre><code class="language-bash">git pull
+bash infra/scripts/deploy.sh full</code></pre></div>
+<p>1.6.1 Compose reconstruye solo las imágenes cuyo código cambió y recrea solo los contenedores afectados. Las migraciones nuevas se aplican al arrancar <code>sample</code>.</p>
+<h2 id="1-7-variables-de-env"><a class="anchor" href="#1-7-variables-de-env" aria-hidden="true">#</a>1.7 Variables de <code>.env</code></h2>
+<div class="table-wrap"><table><thead><tr><th>Grupo</th><th>Variables</th><th>Notas</th></tr></thead><tbody>
+<tr><td>Versión de .NET</td><td><code>DOTNET_VERSION</code></td><td><code>9.0</code>. Se cambia al migrar</td></tr>
+<tr><td>Imágenes propias</td><td><code>IMAGE_TAG</code></td><td><code>local</code></td></tr>
+<tr><td>Entorno</td><td><code>ASPNETCORE_ENVIRONMENT</code></td><td><code>Production</code></td></tr>
+<tr><td>Réplicas</td><td><code>SAMPLE_REPLICAS</code></td><td>Los scripts la fijan según el perfil</td></tr>
+<tr><td>Credenciales</td><td><code>MSSQL_SA_PASSWORD</code>, <code>REDIS_PASSWORD</code>, <code>RABBITMQ_USER</code>, <code>RABBITMQ_PASSWORD</code></td><td>Obligatorias. Compose se niega a arrancar si faltan</td></tr>
+<tr><td>Puertos publicados</td><td><code>GATEWAY_PORT</code>, <code>RABBITMQ_UI_PORT</code>, <code>OBSERVABILITY_UI_PORT</code></td><td>8080, 15672 y 18888</td></tr>
+<tr><td>Puertos de desarrollo</td><td><code>SQLSERVER_PORT</code>, <code>MONGO_PORT</code>, <code>REDIS_PORT</code>, <code>RABBITMQ_AMQP_PORT</code></td><td>Solo los usa el override</td></tr>
+<tr><td>Versiones de infraestructura</td><td><code>MSSQL_IMAGE_TAG</code>, <code>MONGO_IMAGE_TAG</code>, <code>REDIS_IMAGE_TAG</code>, <code>RABBITMQ_IMAGE_TAG</code>, <code>ASPIRE_DASHBOARD_TAG</code></td><td></td></tr>
+</tbody></table></div>
+<p>1.7.1 Reglas de las contraseñas: SQL Server exige al menos 8 caracteres con mayúsculas, minúsculas, números y símbolos. No deben contener <code>;</code> ni comillas, porque se insertan en cadenas de conexión.</p>
+<p>1.7.2 En esta laptop se creó <code>infra/.env</code> con contraseñas aleatorias de 24 caracteres. El archivo no se sube a Git (<code>git check-ignore</code> lo confirma). La otra laptop debe crear el suyo.</p>
+<h2 id="1-8-direcciones-una-vez-desplegado"><a class="anchor" href="#1-8-direcciones-una-vez-desplegado" aria-hidden="true">#</a>1.8 Direcciones una vez desplegado</h2>
+<div class="table-wrap"><table><thead><tr><th>Recurso</th><th>Dirección</th></tr></thead><tbody>
+<tr><td>API (a través del Gateway)</td><td><code>http://&lt;host&gt;:8080/api/sample/items</code></td></tr>
+<tr><td>Panel de RabbitMQ</td><td><code>http://&lt;host&gt;:15672</code> (usuario y clave de <code>.env</code>)</td></tr>
+<tr><td>Panel de observabilidad</td><td><code>http://&lt;host&gt;:18888</code></td></tr>
+</tbody></table></div>
+<p>1.8.1 <code>&lt;host&gt;</code> es <code>localhost</code> en la laptop, o la IP de la VM vista desde Windows.</p>
+<p>1.8.2 El panel de observabilidad pide un token de acceso la primera vez. Se obtiene con <code>deploy.sh logs observability</code> (o <code>deploy.ps1 logs observability</code>), en la línea que contiene <code>login?t=</code>.</p>
+
+    </article>
+    <footer class="footer">Generado el 2 de diciembre de 2026 desde <code>docs/05-infraestructura-contenedores/despliegue.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-dos-scripts-dos-entornos">1.1 Dos scripts, dos entornos</a></li><li><a href="#1-2-acciones">1.2 Acciones</a></li><li><a href="#1-3-verificaciones-antes-de-desplegar">1.3 Verificaciones antes de desplegar</a></li><li><a href="#1-4-primer-uso-en-la-laptop-con-docker-desktop">1.4 Primer uso en la laptop con Docker Desktop</a></li><li><a href="#1-5-primer-uso-en-la-vm-ubuntu">1.5 Primer uso en la VM Ubuntu</a></li><li><a href="#1-6-actualizar-una-instalacion">1.6 Actualizar una instalación</a></li><li><a href="#1-7-variables-de-env">1.7 Variables de `.env`</a></li><li><a href="#1-8-direcciones-una-vez-desplegado">1.8 Direcciones una vez desplegado</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

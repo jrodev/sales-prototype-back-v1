@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupo 5: infraestructura y contenedores · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="../03-servicio-sample/index.html">Resumen</a></li><li><a href="../03-servicio-sample/api.html">API de Sample</a></li><li><a href="../03-servicio-sample/application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="../03-servicio-sample/infrastructure.html">Infraestructura de Sample</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 4: API Gateway con YARP</div><ul><li><a href="../04-api-gateway/index.html">Resumen</a></li><li><a href="../04-api-gateway/codigo.html">Código del Gateway</a></li><li><a href="../04-api-gateway/configuracion.html">Configuración del Gateway</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 5: infraestructura y contenedores</div><ul><li><a class="active" href="index.html">Resumen</a></li><li><a href="despliegue.html">Scripts de despliegue y configuración</a></li><li><a href="docker-compose.html">Docker Compose</a></li><li><a href="imagenes.html">Imágenes de los servicios .NET</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-grupo-5-infraestructura-y-contenedores"><a class="anchor" href="#1-grupo-5-infraestructura-y-contenedores" aria-hidden="true">#</a>1. Grupo 5: infraestructura y contenedores</h1>
+<h2 id="1-1-objetivo"><a class="anchor" href="#1-1-objetivo" aria-hidden="true">#</a>1.1 Objetivo</h2>
+<p>1.1.1 Que toda la plataforma (bases de datos, broker, observabilidad, Gateway y servicios) se levante con un solo comando, igual en la laptop con Docker Desktop y en la VM Ubuntu, y que quepa en los 8 GB de la VM.</p>
+<p>1.1.2 Cumple los requisitos 1.4.9 (entorno local reproducible) y la parte de contenedores del 1.4.11 (despliegue en Linux), además del criterio 1.4.1.8 (versión de .NET parametrizada).</p>
+<h2 id="1-2-tareas-realizadas"><a class="anchor" href="#1-2-tareas-realizadas" aria-hidden="true">#</a>1.2 Tareas realizadas</h2>
+<div class="table-wrap"><table><thead><tr><th>Tarea</th><th>Descripción</th><th>Estado</th></tr></thead><tbody>
+<tr><td>5.1</td><td>Dockerfiles de varias etapas para <code>Sample</code> y <code>Gateway</code>, con <code>ARG DOTNET_VERSION</code> y usuario sin privilegios</td><td>Completada</td></tr>
+<tr><td>5.2</td><td><code>docker-compose.yml</code> con SQL Server, MongoDB (replica set <code>rs0</code>), Redis, RabbitMQ y Aspire Dashboard, con límites de memoria</td><td>Completada</td></tr>
+<tr><td>5.3</td><td>Servicios <code>gateway</code> y <code>sample</code> con los perfiles <code>infra</code>, <code>core</code> y <code>full</code></td><td>Completada</td></tr>
+<tr><td>5.4</td><td><code>docker-compose.override.yml</code> y <code>.env.example</code></td><td>Completada</td></tr>
+<tr><td>5.5</td><td><code>deploy.sh</code> (con verificación de memoria) y <code>deploy.ps1</code></td><td>Completada</td></tr>
+</tbody></table></div>
+<h2 id="1-3-vista-general"><a class="anchor" href="#1-3-vista-general" aria-hidden="true">#</a>1.3 Vista general</h2>
+<pre class="mermaid">flowchart LR
+    U[Cliente / navegador] --&gt;|:8080| GW[gateway]
+    U --&gt;|:15672| MQUI[Panel RabbitMQ]
+    U --&gt;|:18888| OBS[Panel observabilidad]
+    subgraph red[Red Docker 'sales']
+        GW --&gt; S1[sample]
+        GW --&gt; S2[sample réplica 2]
+        S1 --&gt; SQL[(sqlserver)]
+        S1 --&gt; MG[(mongo rs0)]
+        S1 --&gt; RD[(redis)]
+        S1 &lt;--&gt; MQ{{rabbitmq}}
+        S1 -. OTLP .-&gt; OBS
+        GW -. OTLP .-&gt; OBS
+        MQUI --- MQ
+    end</pre>
+<p>1.3.1 Solo el Gateway y los dos paneles quedan accesibles desde fuera de la red de Docker. Los servicios y las bases de datos no publican puertos en la VM.</p>
+<h2 id="1-4-archivos-creados"><a class="anchor" href="#1-4-archivos-creados" aria-hidden="true">#</a>1.4 Archivos creados</h2>
+<div class="table-wrap"><table><thead><tr><th>Archivo</th><th>Contenido</th><th>Documento</th></tr></thead><tbody>
+<tr><td><code>src/Services/Sample/Sales.Sample.Api/Dockerfile</code></td><td>Imagen de <code>sample</code></td><td><a href="imagenes.html">imágenes</a></td></tr>
+<tr><td><code>src/Gateway/Sales.Gateway/Dockerfile</code></td><td>Imagen de <code>gateway</code></td><td><a href="imagenes.html">imágenes</a></td></tr>
+<tr><td><code>.dockerignore</code></td><td>Exclusiones del contexto de construcción</td><td><a href="imagenes.html">imágenes</a></td></tr>
+<tr><td><code>infra/docker-compose.yml</code></td><td>Contenedores, perfiles, límites y health checks</td><td><a href="docker-compose.html">Docker Compose</a></td></tr>
+<tr><td><code>infra/docker-compose.override.yml</code></td><td>Puertos de desarrollo en <code>127.0.0.1</code></td><td><a href="docker-compose.html">Docker Compose</a></td></tr>
+<tr><td><code>infra/.env.example</code></td><td>Plantilla de variables</td><td><a href="despliegue.html">despliegue</a></td></tr>
+<tr><td><code>infra/scripts/deploy.sh</code></td><td>Despliegue en la VM</td><td><a href="despliegue.html">despliegue</a></td></tr>
+<tr><td><code>infra/scripts/deploy.ps1</code></td><td>Despliegue en la laptop</td><td><a href="despliegue.html">despliegue</a></td></tr>
+<tr><td><code>.gitattributes</code></td><td>LF obligatorio para los <code>.sh</code></td><td><a href="despliegue.html">despliegue</a></td></tr>
+</tbody></table></div>
+<p>1.4.1 También se creó <code>infra/.env</code> en esta laptop, con contraseñas aleatorias. No se sube a Git.</p>
+<h2 id="1-5-versiones-de-las-imagenes-de-infraestructura"><a class="anchor" href="#1-5-versiones-de-las-imagenes-de-infraestructura" aria-hidden="true">#</a>1.5 Versiones de las imágenes de infraestructura</h2>
+<div class="table-wrap"><table><thead><tr><th>Imagen</th><th>Versión prevista en el diseño</th><th>Versión elegida</th><th>Motivo del cambio</th></tr></thead><tbody>
+<tr><td>SQL Server</td><td>2022</td><td><code>2022-latest</code></td><td></td></tr>
+<tr><td>MongoDB</td><td>(sin fijar)</td><td><code>8.0</code></td><td>Versión estable actual</td></tr>
+<tr><td>Redis</td><td>(sin fijar)</td><td><code>7.4-alpine</code></td><td>Imagen ligera</td></tr>
+<tr><td>RabbitMQ</td><td>3.x</td><td><code>4.2-management</code></td><td>La línea 3.13 ya no recibe soporte de la comunidad</td></tr>
+<tr><td>Aspire Dashboard</td><td>9.0</td><td><code>13.6</code></td><td>Versión vigente. Es una herramienta independiente: recibe OTLP de cualquier versión de .NET</td></tr>
+</tbody></table></div>
+<p>1.5.1 Las etiquetas se consultaron en los registros de MCR y Docker Hub durante este grupo. RabbitMQ 4.2 con MassTransit 8.5 y Aspire Dashboard 13.6 se comprueban en ejecución en el grupo 6.</p>
+<h2 id="1-6-verificacion-realizada"><a class="anchor" href="#1-6-verificacion-realizada" aria-hidden="true">#</a>1.6 Verificación realizada</h2>
+<div class="table-wrap"><table><thead><tr><th>N.º</th><th>Verificación</th><th>Resultado</th></tr></thead><tbody>
+<tr><td>V1</td><td><code>docker compose config</code> del perfil <code>infra</code></td><td>Válido: 5 servicios</td></tr>
+<tr><td>V2</td><td><code>docker compose config</code> del perfil <code>core</code></td><td>Válido: 7 servicios</td></tr>
+<tr><td>V3</td><td><code>docker compose config</code> del perfil <code>full</code> con <code>SAMPLE_REPLICAS=2</code></td><td>Válido: <code>sample</code> con 2 réplicas</td></tr>
+<tr><td>V4</td><td>Puertos publicados sin override (VM)</td><td>Solo 8080, 15672 y 18888</td></tr>
+<tr><td>V5</td><td>Puertos con override (laptop)</td><td>Además, SQL Server, MongoDB, Redis y AMQP, todos en <code>127.0.0.1</code></td></tr>
+<tr><td>V6</td><td>Límites de memoria efectivos</td><td>Coinciden con la tabla de <a href="docker-compose.html">Docker Compose</a>, 1.6</td></tr>
+<tr><td>V7</td><td>Sintaxis de <code>deploy.sh</code> (<code>bash -n</code> con Git Bash)</td><td>Sin errores</td></tr>
+<tr><td>V8</td><td><code>infra/.env</code> ignorado por Git</td><td>Confirmado con <code>git check-ignore</code></td></tr>
+<tr><td>V9</td><td>Construcción de las imágenes (<code>docker compose --profile core build</code>)</td><td>Correcta en 129 s, incluida la descarga de las imágenes base: <code>sales/sample:local</code> 381 MB y <code>sales/gateway:local</code> 365 MB</td></tr>
+<tr><td>V10</td><td>Usuario y puerto de las imágenes</td><td>Ambas se ejecutan como <code>uid=1654(app)</code> (no root) y exponen <code>8080/tcp</code></td></tr>
+</tbody></table></div>
+<p>1.6.1 Entorno de la verificación: Docker Desktop 4.97.0 y Docker Compose v5.6.1 en la laptop A, con 16 CPU y 7804 MB asignados a Docker. Esa memoria alcanza para los perfiles <code>core</code> (5120 MB) y <code>full</code> (5376 MB).</p>
+<pre class="mermaid">xychart-beta
+    title &quot;Memoria necesaria por perfil frente a la disponible (MB)&quot;
+    x-axis [&quot;infra&quot;, &quot;core&quot;, &quot;full&quot;, &quot;Docker en laptop A&quot;, &quot;VM de pruebas&quot;]
+    y-axis &quot;MB&quot; 0 --&gt; 8500
+    bar [4608, 5120, 5376, 7804, 8192]</pre>
+<h2 id="1-7-que-no-se-ha-verificado"><a class="anchor" href="#1-7-que-no-se-ha-verificado" aria-hidden="true">#</a>1.7 Qué NO se ha verificado</h2>
+<p>1.7.1 Levantar los contenedores y el flujo completo. Es el objetivo del grupo 6 (punto de control local).</p>
+<p>1.7.2 <code>deploy.sh</code> en Ubuntu. Solo se comprobó su sintaxis. Se ejecuta en la VM en el grupo 10.</p>
+<p>1.7.3 <code>deploy.ps1</code> se ejecutará en el grupo 6.</p>
+<h2 id="1-8-problemas-encontrados-y-como-se-resolvieron"><a class="anchor" href="#1-8-problemas-encontrados-y-como-se-resolvieron" aria-hidden="true">#</a>1.8 Problemas encontrados y cómo se resolvieron</h2>
+<div class="table-wrap"><table><thead><tr><th>Problema</th><th>Causa</th><th>Solución</th></tr></thead><tbody>
+<tr><td>Docker no respondía</td><td>Docker Desktop estaba detenido, y no está en la ruta habitual: se instaló por usuario en <code>AppData\Local\Programs\DockerDesktop</code></td><td>Se localizó con el registro de Windows y se inició desde esa ruta</td></tr>
+<tr><td>Error al generar contraseñas</td><td>Windows PowerShell 5.1 no tiene <code>RandomNumberGenerator.GetInt32</code></td><td>Se usó <code>RNGCryptoServiceProvider</code></td></tr>
+<tr><td>Variable <code>$profile</code> en <code>deploy.ps1</code></td><td>Coincide con la variable automática <code>$PROFILE</code> de PowerShell</td><td>Se renombró a <code>$composeProfile</code></td></tr>
+</tbody></table></div>
+<h2 id="1-9-documentos-de-este-grupo"><a class="anchor" href="#1-9-documentos-de-este-grupo" aria-hidden="true">#</a>1.9 Documentos de este grupo</h2>
+<p>1.9.1 <a href="imagenes.html">Imágenes</a>, <a href="docker-compose.html">Docker Compose</a> y <a href="despliegue.html">Scripts de despliegue y configuración</a>.</p>
+
+    </article>
+    <footer class="footer">Generado el 2 de diciembre de 2026 desde <code>docs/05-infraestructura-contenedores/README.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-objetivo">1.1 Objetivo</a></li><li><a href="#1-2-tareas-realizadas">1.2 Tareas realizadas</a></li><li><a href="#1-3-vista-general">1.3 Vista general</a></li><li><a href="#1-4-archivos-creados">1.4 Archivos creados</a></li><li><a href="#1-5-versiones-de-las-imagenes-de-infraestructura">1.5 Versiones de las imágenes de infraestructura</a></li><li><a href="#1-6-verificacion-realizada">1.6 Verificación realizada</a></li><li><a href="#1-7-que-no-se-ha-verificado">1.7 Qué NO se ha verificado</a></li><li><a href="#1-8-problemas-encontrados-y-como-se-resolvieron">1.8 Problemas encontrados y cómo se resolvieron</a></li><li><a href="#1-9-documentos-de-este-grupo">1.9 Documentos de este grupo</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>
