@@ -72,7 +72,9 @@
 
 1.6.2 `design.md` del Spec 0: aprobado.
 
-1.6.3 `tasks.md` del Spec 0: aprobado. Grupos 1 (repositorio y solución base) y 2 (BuildingBlocks) completados; el grupo 2 compila sin advertencias, pero su comportamiento en ejecución aún no se probó. Siguiente: grupo 3 (servicio plantilla `Sample`).
+1.6.3 `tasks.md` del Spec 0: aprobado. Grupos 1, 2 y 3 completados y documentados en `docs/`. Todo compila sin advertencias y la migración `InitialCreate` de `Sample` se generó, pero nada se ha ejecutado contra las bases de datos ni el broker. Siguiente: grupo 4 (API Gateway con YARP).
+
+1.6.6 Herramienta local `dotnet-ef` 9.0.23 en `.config/dotnet-tools.json`. En otra laptop: `dotnet tool restore`. Migraciones: `dotnet tool run dotnet-ef migrations add <Nombre> --project <Infrastructure> --startup-project <Api> --context <DbContext> --output-dir Persistence/Migrations`.
 
 1.6.4 Versiones fijadas por licencia y compatibilidad con .NET 9 (ver `Directory.Packages.props`): MediatR 12.5.0, MassTransit 8.5.12, EF Core 9.0.23, OpenTelemetry 1.18.0 (las versiones 1.19 o superiores exigen paquetes Microsoft.Extensions 11). No subirlas sin revisar licencia y compatibilidad.
 

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <!-- Necesario para que "dotnet ef" use este proyecto como proyecto de inicio. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sales.Sample.Application\Sales.Sample.Application.csproj" />
+    <ProjectReference Include="..\Sales.Sample.Infrastructure\Sales.Sample.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Sales.BuildingBlocks.Web\Sales.BuildingBlocks.Web.csproj" />
+  </ItemGroup>
+
+</Project>

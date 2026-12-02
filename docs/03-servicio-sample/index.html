@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupo 3: servicio plantilla Sample · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a class="active" href="index.html">Resumen</a></li><li><a href="api.html">API de Sample</a></li><li><a href="application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="infrastructure.html">Infraestructura de Sample</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-grupo-3-servicio-plantilla-sample"><a class="anchor" href="#1-grupo-3-servicio-plantilla-sample" aria-hidden="true">#</a>1. Grupo 3: servicio plantilla <code>Sample</code></h1>
+<h2 id="1-1-objetivo"><a class="anchor" href="#1-1-objetivo" aria-hidden="true">#</a>1.1 Objetivo</h2>
+<p>1.1.1 Construir un microservicio completo y pequeño que use todos los BuildingBlocks y demuestre el flujo CQRS de punta a punta: comando, evento, actualización del modelo de lectura y consulta. Sirve de plantilla para los servicios reales (Identity, Catalog, etc.).</p>
+<p>1.1.2 Cumple, en la parte de código, los requisitos 1.4.1.2, 1.4.1.5, 1.4.3, 1.4.4.1 a 1.4.4.3, 1.4.4.5, 1.4.5.2, 1.4.5.4, 1.4.6.3 y 1.4.6.4 del Spec 0.</p>
+<h2 id="1-2-tareas-realizadas"><a class="anchor" href="#1-2-tareas-realizadas" aria-hidden="true">#</a>1.2 Tareas realizadas</h2>
+<div class="table-wrap"><table><thead><tr><th>Tarea</th><th>Descripción</th><th>Estado</th></tr></thead><tbody>
+<tr><td>3.1</td><td><code>Sales.Sample.Domain</code> con <code>SampleItem</code></td><td>Completada</td></tr>
+<tr><td>3.2</td><td><code>Sales.Sample.Contracts</code> con <code>SampleItemCreated</code></td><td>Completada</td></tr>
+<tr><td>3.3.1</td><td>Comando <code>CreateSampleItem</code> con validador y handler</td><td>Completada</td></tr>
+<tr><td>3.3.2</td><td>Consulta <code>GetSampleItems</code> con caché</td><td>Completada</td></tr>
+<tr><td>3.3.3</td><td>Interfaces de repositorio de escritura y lectura</td><td>Completada</td></tr>
+<tr><td>3.4.1</td><td><code>DbContext</code> con <code>WriteConnection</code> y <code>ReadConnection</code>, y migración inicial</td><td>Completada</td></tr>
+<tr><td>3.4.2</td><td>Migraciones automáticas al iniciar</td><td>Completada</td></tr>
+<tr><td>3.4.3</td><td>Repositorio de lectura en MongoDB</td><td>Completada</td></tr>
+<tr><td>3.4.4</td><td>Consumidor que actualiza MongoDB e invalida la caché</td><td>Completada</td></tr>
+<tr><td>3.5</td><td>API con <code>POST</code> y <code>GET /api/sample/items</code></td><td>Completada</td></tr>
+</tbody></table></div>
+<h2 id="1-3-proyectos"><a class="anchor" href="#1-3-proyectos" aria-hidden="true">#</a>1.3 Proyectos</h2>
+<div class="table-wrap"><table><thead><tr><th>Proyecto</th><th>Depende de</th><th>Documento</th></tr></thead><tbody>
+<tr><td><code>Sales.Sample.Domain</code></td><td>BuildingBlocks.Domain</td><td><a href="application.html">application.md</a>, 1.1</td></tr>
+<tr><td><code>Sales.Sample.Contracts</code></td><td>Nada</td><td><a href="application.html">application.md</a>, 1.2</td></tr>
+<tr><td><code>Sales.Sample.Application</code></td><td>Domain, Contracts, BuildingBlocks.Application</td><td><a href="application.html">application.md</a></td></tr>
+<tr><td><code>Sales.Sample.Infrastructure</code></td><td>Application, BuildingBlocks.Infrastructure</td><td><a href="infrastructure.html">infrastructure.md</a></td></tr>
+<tr><td><code>Sales.Sample.Api</code></td><td>Application, Infrastructure, BuildingBlocks.Web</td><td><a href="api.html">api.md</a></td></tr>
+</tbody></table></div>
+<p>1.3.1 Ubicación: <code>src/Services/Sample/</code>. En la solución están en la carpeta <code>Services/Sample</code>.</p>
+<h2 id="1-4-flujo-completo"><a class="anchor" href="#1-4-flujo-completo" aria-hidden="true">#</a>1.4 Flujo completo</h2>
+<pre class="mermaid">sequenceDiagram
+    participant C as Cliente
+    participant API as Sample.Api
+    participant H as CreateSampleItemHandler
+    participant SQL as SQL Server
+    participant MQ as RabbitMQ
+    participant CO as SampleItemCreatedConsumer
+    participant M as MongoDB
+    participant R as Redis
+    C-&gt;&gt;API: POST /api/sample/items (X-Tenant-Id)
+    API-&gt;&gt;H: CreateSampleItem
+    H-&gt;&gt;SQL: SampleItems + OutboxMessage (una transacción)
+    API--&gt;&gt;C: 201 Created
+    SQL--&gt;&gt;MQ: el outbox publica SampleItemCreated
+    MQ-&gt;&gt;CO: entrega con cabeceras de tenant
+    CO-&gt;&gt;M: upsert en sample_items
+    CO-&gt;&gt;R: borra sample:{tenant}:items
+    C-&gt;&gt;API: GET /api/sample/items
+    API-&gt;&gt;R: busca en caché
+    API-&gt;&gt;M: si no está, lee y guarda en caché
+    API--&gt;&gt;C: 200 con la lista</pre>
+<h2 id="1-5-cambios-en-los-buildingblocks"><a class="anchor" href="#1-5-cambios-en-los-buildingblocks" aria-hidden="true">#</a>1.5 Cambios en los BuildingBlocks</h2>
+<p>1.5.1 Se agregó <code>IEventBus</code> en <code>BuildingBlocks.Application</code> y su implementación <code>MassTransitEventBus</code> en <code>BuildingBlocks.Infrastructure</code>. <code>AddMessaging</code> la registra. Así la capa de aplicación publica eventos sin depender de MassTransit. La documentación del grupo 2 se actualizó.</p>
+<h2 id="1-6-herramienta-anadida-al-repositorio"><a class="anchor" href="#1-6-herramienta-anadida-al-repositorio" aria-hidden="true">#</a>1.6 Herramienta añadida al repositorio</h2>
+<p>1.6.1 <code>dotnet-ef</code> 9.0.23 como herramienta local (<code>.config/dotnet-tools.json</code>). En la otra laptop se instala con:</p>
+<div class="code-block"><span class="code-lang">powershell</span><pre><code class="language-powershell">dotnet tool restore</code></pre></div>
+<h2 id="1-7-verificacion-realizada"><a class="anchor" href="#1-7-verificacion-realizada" aria-hidden="true">#</a>1.7 Verificación realizada</h2>
+<p>1.7.1 Compilación de la solución completa (9 proyectos): 0 errores y 0 advertencias.</p>
+<p>1.7.2 Generación de la migración <code>InitialCreate</code>: correcta. Se revisó que cree las tablas <code>SampleItems</code>, <code>InboxState</code>, <code>OutboxState</code> y <code>OutboxMessage</code>, y el índice <code>IX_SampleItems_TenantId</code>.</p>
+<h2 id="1-8-que-no-se-ha-verificado"><a class="anchor" href="#1-8-que-no-se-ha-verificado" aria-hidden="true">#</a>1.8 Qué NO se ha verificado</h2>
+<p>1.8.1 El servicio no se ha ejecutado. No hay todavía SQL Server, MongoDB, Redis ni RabbitMQ levantados (llegan en el grupo 5). Sin ellos, el servicio agota los reintentos de arranque y se detiene.</p>
+<p>1.8.2 Puntos que se comprueban en el grupo 6:</p>
+<ul>
+<li>1.8.2.1 Que <code>POST</code> guarde el ítem y el mensaje del outbox en la misma transacción.</li>
+<li>1.8.2.2 Que los filtros de publicación escriban las cabeceras de tenant y correlación también cuando el mensaje pasa por el outbox. Es la suposición más importante sin comprobar del diseño.</li>
+<li>1.8.2.3 Que el consumidor actualice MongoDB y que el <code>GET</code> devuelva el ítem.</li>
+<li>1.8.2.4 Que otro tenant no vea el ítem y que la petición sin tenant devuelva 400.</li>
+<li>1.8.2.5 El nombre real de la cola del consumidor.</li>
+</ul>
+<h2 id="1-9-problemas-encontrados-y-como-se-resolvieron"><a class="anchor" href="#1-9-problemas-encontrados-y-como-se-resolvieron" aria-hidden="true">#</a>1.9 Problemas encontrados y cómo se resolvieron</h2>
+<div class="table-wrap"><table><thead><tr><th>Problema</th><th>Causa</th><th>Solución</th></tr></thead><tbody>
+<tr><td>Error CS0108 en <code>SampleItemReadRepository</code></td><td>La constante <code>Collection</code> ocultaba la propiedad <code>Collection</code> de la clase base</td><td>Se renombró a <code>ItemsCollectionName</code></td></tr>
+<tr><td>Error CS0104 en <code>Program.cs</code></td><td>Dos clases <code>DependencyInjection</code> en espacios de nombres distintos</td><td>La de Infrastructure se renombró a <code>SampleInfrastructureExtensions</code></td></tr>
+</tbody></table></div>
+<h2 id="1-10-como-crear-un-servicio-nuevo-a-partir-de-esta-plantilla"><a class="anchor" href="#1-10-como-crear-un-servicio-nuevo-a-partir-de-esta-plantilla" aria-hidden="true">#</a>1.10 Cómo crear un servicio nuevo a partir de esta plantilla</h2>
+<p>1.10.1 Copiar <code>src/Services/Sample</code> con el nombre del servicio y renombrar proyectos y espacios de nombres.</p>
+<p>1.10.2 Reemplazar <code>SampleItem</code> por las entidades reales, heredando de <code>TenantAggregateRoot</code>.</p>
+<p>1.10.3 Mantener el orden de <code>OnModelCreating</code>: configuraciones, tablas de MassTransit y al final <code>base.OnModelCreating</code>.</p>
+<p>1.10.4 Borrar las migraciones copiadas y generar una nueva <code>InitialCreate</code>.</p>
+<p>1.10.5 Definir un nombre de servicio propio (<code>ServiceName</code>) para el prefijo de las colas y de las claves de caché.</p>
+<p>1.10.6 Agregar los proyectos a <code>Sales.sln</code> y la ruta en el Gateway (grupo 4).</p>
+<h2 id="1-11-documentos-de-este-grupo"><a class="anchor" href="#1-11-documentos-de-este-grupo" aria-hidden="true">#</a>1.11 Documentos de este grupo</h2>
+<p>1.11.1 <a href="application.html">Dominio, contratos y aplicación</a>, <a href="infrastructure.html">Infraestructura</a> y <a href="api.html">API</a>.</p>
+
+    </article>
+    <footer class="footer">Generado el 1 de diciembre de 2026 desde <code>docs/03-servicio-sample/README.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-objetivo">1.1 Objetivo</a></li><li><a href="#1-2-tareas-realizadas">1.2 Tareas realizadas</a></li><li><a href="#1-3-proyectos">1.3 Proyectos</a></li><li><a href="#1-4-flujo-completo">1.4 Flujo completo</a></li><li><a href="#1-5-cambios-en-los-buildingblocks">1.5 Cambios en los BuildingBlocks</a></li><li><a href="#1-6-herramienta-anadida-al-repositorio">1.6 Herramienta añadida al repositorio</a></li><li><a href="#1-7-verificacion-realizada">1.7 Verificación realizada</a></li><li><a href="#1-8-que-no-se-ha-verificado">1.8 Qué NO se ha verificado</a></li><li><a href="#1-9-problemas-encontrados-y-como-se-resolvieron">1.9 Problemas encontrados y cómo se resolvieron</a></li><li><a href="#1-10-como-crear-un-servicio-nuevo-a-partir-de-esta-plantilla">1.10 Cómo crear un servicio nuevo a partir de esta plantilla</a></li><li><a href="#1-11-documentos-de-este-grupo">1.11 Documentos de este grupo</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

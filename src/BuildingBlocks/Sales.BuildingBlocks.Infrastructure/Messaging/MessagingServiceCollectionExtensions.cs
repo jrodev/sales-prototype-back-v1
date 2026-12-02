@@ -31,6 +31,8 @@ public static class MessagingServiceCollectionExtensions
         var username = configuration["RabbitMq:Username"] ?? "guest";
         var password = configuration["RabbitMq:Password"] ?? "guest";
 
+        services.AddScoped<Application.Messaging.IEventBus, MassTransitEventBus>();
+
         services.AddMassTransit(x =>
         {
             x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter(serviceName, includeNamespace: false));

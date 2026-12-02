@@ -12,7 +12,7 @@
   <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
 </header>
 <div class="layout">
-  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="index.html">Resumen</a></li><li><a class="active" href="application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div></nav>
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="index.html">Resumen</a></li><li><a class="active" href="application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="../03-servicio-sample/index.html">Resumen</a></li><li><a href="../03-servicio-sample/api.html">API de Sample</a></li><li><a href="../03-servicio-sample/application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="../03-servicio-sample/infrastructure.html">Infraestructura de Sample</a></li></ul></div></nav>
   <main class="content">
     <article class="doc">
 <h1 id="1-proyecto-sales-buildingblocks-application"><a class="anchor" href="#1-proyecto-sales-buildingblocks-application" aria-hidden="true">#</a>1. Proyecto <code>Sales.BuildingBlocks.Application</code></h1>
@@ -22,6 +22,7 @@
 <h2 id="1-2-mapa-de-archivos"><a class="anchor" href="#1-2-mapa-de-archivos" aria-hidden="true">#</a>1.2 Mapa de archivos</h2>
 <div class="table-wrap"><table><thead><tr><th>Carpeta</th><th>Archivo</th><th>Contenido</th></tr></thead><tbody>
 <tr><td><code>Messaging</code></td><td><code>Cqrs.cs</code></td><td>Interfaces de comandos, consultas y handlers</td></tr>
+<tr><td><code>Messaging</code></td><td><code>IEventBus.cs</code></td><td>Publicación de eventos de integración (agregado en el grupo 3)</td></tr>
 <tr><td><code>Behaviors</code></td><td><code>ValidationBehavior.cs</code></td><td>Validación automática</td></tr>
 <tr><td><code>Behaviors</code></td><td><code>LoggingBehavior.cs</code></td><td>Log de cada operación</td></tr>
 <tr><td><code>Tenancy</code></td><td><code>TenantContext.cs</code></td><td>Tenant de la operación en curso</td></tr>
@@ -60,33 +61,26 @@
 <div class="code-block"><span class="code-lang">csharp</span><pre><code class="language-csharp">var key    = CacheKeys.For(&quot;sample&quot;, tenantId, &quot;items&quot;);        // sample:&lt;tenant&gt;:items
 var prefix = CacheKeys.PrefixFor(&quot;sample&quot;, tenantId, &quot;items&quot;);  // para invalidar</code></pre></div>
 <p>1.7.4 Como todas las claves incluyen el tenant, una empresa nunca lee la caché de otra.</p>
-<h2 id="1-8-itenantdocument"><a class="anchor" href="#1-8-itenantdocument" aria-hidden="true">#</a>1.8 <code>ITenantDocument</code></h2>
-<p>1.8.1 Interfaz con <code>Id</code> y <code>TenantId</code> para los modelos de lectura que se guardan en MongoDB. <code>MongoTenantRepository</code> (en Infrastructure) la exige.</p>
-<h2 id="1-9-registro-de-dependencias"><a class="anchor" href="#1-9-registro-de-dependencias" aria-hidden="true">#</a>1.9 Registro de dependencias</h2>
-<p>1.9.1 <code>AddApplicationBuildingBlocks(params Assembly[])</code> hace lo siguiente:</p>
+<h2 id="1-8-ieventbus-agregado-en-el-grupo-3"><a class="anchor" href="#1-8-ieventbus-agregado-en-el-grupo-3" aria-hidden="true">#</a>1.8 <code>IEventBus</code> (agregado en el grupo 3)</h2>
+<p>1.8.1 <code>PublishAsync(evento)</code> publica un evento de integración sin que la capa de aplicación dependa de MassTransit. La implementación (<code>MassTransitEventBus</code>) está en Infrastructure.</p>
+<p>1.8.2 Con el outbox activado, el evento se guarda en la base de datos al llamar a <code>SaveChanges</code>. Por eso se publica antes de guardar.</p>
+<h2 id="1-9-itenantdocument"><a class="anchor" href="#1-9-itenantdocument" aria-hidden="true">#</a>1.9 <code>ITenantDocument</code></h2>
+<p>1.9.1 Interfaz con <code>Id</code> y <code>TenantId</code> para los modelos de lectura que se guardan en MongoDB. <code>MongoTenantRepository</code> (en Infrastructure) la exige.</p>
+<h2 id="1-10-registro-de-dependencias"><a class="anchor" href="#1-10-registro-de-dependencias" aria-hidden="true">#</a>1.10 Registro de dependencias</h2>
+<p>1.10.1 <code>AddApplicationBuildingBlocks(params Assembly[])</code> hace lo siguiente:</p>
 <ul>
-<li>1.9.1.1 Registra MediatR y los handlers de los ensamblados indicados.</li>
-<li>1.9.1.2 Añade los comportamientos de logging y de validación.</li>
-<li>1.9.1.3 Registra los validadores de FluentValidation de los ensamblados (incluidos los internos).</li>
-<li>1.9.1.4 Registra <code>TenantContext</code> y <code>CorrelationContext</code> con alcance por petición, junto con sus interfaces.</li>
+<li>1.10.1.1 Registra MediatR y los handlers de los ensamblados indicados.</li>
+<li>1.10.1.2 Añade los comportamientos de logging y de validación.</li>
+<li>1.10.1.3 Registra los validadores de FluentValidation de los ensamblados (incluidos los internos).</li>
+<li>1.10.1.4 Registra <code>TenantContext</code> y <code>CorrelationContext</code> con alcance por petición, junto con sus interfaces.</li>
 </ul>
-<h2 id="1-10-ejemplo-de-uso-previsto"><a class="anchor" href="#1-10-ejemplo-de-uso-previsto" aria-hidden="true">#</a>1.10 Ejemplo de uso previsto</h2>
-<p>1.10.1 Comando y validador de la plantilla (se implementan en el grupo 3):</p>
-<div class="code-block"><span class="code-lang">csharp</span><pre><code class="language-csharp">public sealed record CreateSampleItem(string Name, decimal Price) : ICommand&lt;Guid&gt;;
-
-public sealed class CreateSampleItemValidator : AbstractValidator&lt;CreateSampleItem&gt;
-{
-    public CreateSampleItemValidator()
-    {
-        RuleFor(x =&gt; x.Name).NotEmpty().MaximumLength(200);
-        RuleFor(x =&gt; x.Price).GreaterThanOrEqualTo(0);
-    }
-}</code></pre></div>
+<h2 id="1-11-ejemplo-de-uso"><a class="anchor" href="#1-11-ejemplo-de-uso" aria-hidden="true">#</a>1.11 Ejemplo de uso</h2>
+<p>1.11.1 El comando y el validador reales del servicio plantilla están en <code>src/Services/Sample/Sales.Sample.Application/Items/CreateSampleItem.cs</code>. Se explican en <a href="../03-servicio-sample/application.html">03-servicio-sample/application.md</a>.</p>
 
     </article>
     <footer class="footer">Generado el 1 de diciembre de 2026 desde <code>docs/02-building-blocks/application.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
   </main>
-  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-proposito">1.1 Propósito</a></li><li><a href="#1-2-mapa-de-archivos">1.2 Mapa de archivos</a></li><li><a href="#1-3-cqrs">1.3 CQRS</a></li><li><a href="#1-4-comportamientos-de-mediatr">1.4 Comportamientos de MediatR</a></li><li><a href="#1-5-contexto-de-tenant">1.5 Contexto de tenant</a></li><li><a href="#1-6-contexto-de-correlacion">1.6 Contexto de correlación</a></li><li><a href="#1-7-cache">1.7 Caché</a></li><li><a href="#1-8-itenantdocument">1.8 `ITenantDocument`</a></li><li><a href="#1-9-registro-de-dependencias">1.9 Registro de dependencias</a></li><li><a href="#1-10-ejemplo-de-uso-previsto">1.10 Ejemplo de uso previsto</a></li></ul></aside>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-proposito">1.1 Propósito</a></li><li><a href="#1-2-mapa-de-archivos">1.2 Mapa de archivos</a></li><li><a href="#1-3-cqrs">1.3 CQRS</a></li><li><a href="#1-4-comportamientos-de-mediatr">1.4 Comportamientos de MediatR</a></li><li><a href="#1-5-contexto-de-tenant">1.5 Contexto de tenant</a></li><li><a href="#1-6-contexto-de-correlacion">1.6 Contexto de correlación</a></li><li><a href="#1-7-cache">1.7 Caché</a></li><li><a href="#1-8-ieventbus-agregado-en-el-grupo-3">1.8 `IEventBus` (agregado en el grupo 3)</a></li><li><a href="#1-9-itenantdocument">1.9 `ITenantDocument`</a></li><li><a href="#1-10-registro-de-dependencias">1.10 Registro de dependencias</a></li><li><a href="#1-11-ejemplo-de-uso">1.11 Ejemplo de uso</a></li></ul></aside>
 </div>
 <script type="module">
   const diagrams = document.querySelectorAll('pre.mermaid');

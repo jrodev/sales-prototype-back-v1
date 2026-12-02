@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infraestructura de Sample · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="index.html">Resumen</a></li><li><a href="api.html">API de Sample</a></li><li><a href="application.html">Dominio, contratos y aplicación de Sample</a></li><li><a class="active" href="infrastructure.html">Infraestructura de Sample</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-infraestructura-de-sample"><a class="anchor" href="#1-infraestructura-de-sample" aria-hidden="true">#</a>1. Infraestructura de <code>Sample</code></h1>
+<h2 id="1-1-mapa-de-archivos"><a class="anchor" href="#1-1-mapa-de-archivos" aria-hidden="true">#</a>1.1 Mapa de archivos</h2>
+<p>1.1.1 Ubicación: <code>src/Services/Sample/Sales.Sample.Infrastructure/</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Carpeta</th><th>Archivo</th><th>Contenido</th></tr></thead><tbody>
+<tr><td><code>Persistence</code></td><td><code>SampleDbContext.cs</code></td><td>Contexto de escritura y contexto de solo lectura</td></tr>
+<tr><td><code>Persistence</code></td><td><code>SampleItemConfiguration.cs</code></td><td>Mapeo de la tabla <code>SampleItems</code></td></tr>
+<tr><td><code>Persistence</code></td><td><code>SampleItemWriteRepository.cs</code></td><td>Repositorio de escritura</td></tr>
+<tr><td><code>Persistence</code></td><td><code>SampleDbContextFactory.cs</code></td><td>Fábrica para las herramientas de EF Core</td></tr>
+<tr><td><code>Persistence/Migrations</code></td><td><code>..._InitialCreate.cs</code> y otros</td><td>Migración inicial</td></tr>
+<tr><td><code>Mongo</code></td><td><code>SampleItemReadRepository.cs</code></td><td>Repositorio del modelo de lectura</td></tr>
+<tr><td><code>Messaging</code></td><td><code>SampleItemCreatedConsumer.cs</code></td><td>Consumidor del evento</td></tr>
+<tr><td>(raíz)</td><td><code>SampleInfrastructureExtensions.cs</code></td><td><code>AddSampleInfrastructure</code></td></tr>
+<tr><td>(raíz)</td><td><code>SampleInfrastructureInitializer.cs</code></td><td>Migraciones e índices al arrancar</td></tr>
+</tbody></table></div>
+<h2 id="1-2-sql-server"><a class="anchor" href="#1-2-sql-server" aria-hidden="true">#</a>1.2 SQL Server</h2>
+<p>1.2.1 <code>SampleDbContext</code> hereda de <code>TenantDbContext</code>. En <code>OnModelCreating</code>:</p>
+<ol>
+<li>Aplica las configuraciones del ensamblado (<code>SampleItemConfiguration</code>).</li>
+<li>Agrega las tablas de MassTransit (inbox y outbox).</li>
+<li>Llama al final a <code>base.OnModelCreating</code>, que aplica el filtro por tenant.</li>
+</ol>
+<p>1.2.2 Tabla <code>SampleItems</code>: <code>Id</code> (clave, la genera la aplicación), <code>TenantId</code> (con índice), <code>Name</code> (obligatorio, 200), <code>Price</code> (precisión 18,2) y <code>CreatedOn</code>.</p>
+<p>1.2.3 La lista de eventos de dominio de la entidad no se guarda.</p>
+<h2 id="1-3-contexto-de-solo-lectura-replica"><a class="anchor" href="#1-3-contexto-de-solo-lectura-replica" aria-hidden="true">#</a>1.3 Contexto de solo lectura (réplica)</h2>
+<p>1.3.1 <code>SampleReadDbContext</code> reutiliza el modelo de <code>SampleDbContext</code> con su propia cadena:</p>
+<div class="table-wrap"><table><thead><tr><th>Cadena</th><th>Uso</th></tr></thead><tbody>
+<tr><td><code>WriteConnection</code></td><td><code>SampleDbContext</code> (obligatoria)</td></tr>
+<tr><td><code>ReadConnection</code></td><td><code>SampleReadDbContext</code>. Si no se define, usa <code>WriteConnection</code></td></tr>
+</tbody></table></div>
+<p>1.3.2 No rastrea cambios y lanza un error si se intenta guardar.</p>
+<p>1.3.3 Cumple el criterio 1.4.4.5 (lecturas redirigibles a una réplica sin cambiar la lógica). Hoy ninguna consulta lo usa, porque <code>GetSampleItems</code> lee de MongoDB. Queda como patrón para las consultas que deban leer de SQL Server, como reportes.</p>
+<h2 id="1-4-migracion-inicial"><a class="anchor" href="#1-4-migracion-inicial" aria-hidden="true">#</a>1.4 Migración inicial</h2>
+<p>1.4.1 Generada con:</p>
+<div class="code-block"><span class="code-lang">powershell</span><pre><code class="language-powershell">dotnet tool run dotnet-ef migrations add InitialCreate `
+  --project src/Services/Sample/Sales.Sample.Infrastructure `
+  --startup-project src/Services/Sample/Sales.Sample.Api `
+  --context SampleDbContext --output-dir Persistence/Migrations</code></pre></div>
+<p>1.4.2 Crea las tablas <code>SampleItems</code>, <code>InboxState</code>, <code>OutboxState</code> y <code>OutboxMessage</code>, con sus índices, incluido <code>IX_SampleItems_TenantId</code>.</p>
+<p>1.4.3 La herramienta <code>dotnet-ef</code> 9.0.23 se instaló como herramienta local del repositorio (<code>.config/dotnet-tools.json</code>). En otra laptop se instala con <code>dotnet tool restore</code>.</p>
+<p>1.4.4 <code>SampleDbContextFactory</code> permite crear migraciones sin conexión a una base de datos. Usa una cadena ficticia y un tenant vacío, que no se evalúan al generar la migración.</p>
+<h2 id="1-5-migraciones-e-indices-al-arrancar"><a class="anchor" href="#1-5-migraciones-e-indices-al-arrancar" aria-hidden="true">#</a>1.5 Migraciones e índices al arrancar</h2>
+<p>1.5.1 <code>SampleInfrastructureInitializer.InitializeAsync</code> se ejecuta en <code>Program.cs</code> antes de aceptar peticiones:</p>
+<ul>
+<li>1.5.1.1 Si <code>ApplyMigrationsOnStartup</code> es verdadero, aplica las migraciones pendientes.</li>
+<li>1.5.1.2 Crea el índice por <code>TenantId</code> en la colección <code>sample_items</code> de MongoDB.</li>
+</ul>
+<p>1.5.2 Cada paso se reintenta hasta 12 veces, con 5 segundos de espera, porque en Docker las bases de datos pueden tardar en estar listas. Si se agotan los intentos, el servicio no arranca.</p>
+<p>1.5.3 <code>ApplyMigrationsOnStartup</code> es <code>false</code> en <code>appsettings.json</code> y <code>true</code> en <code>appsettings.Development.json</code>. En los contenedores se activará por variable de entorno (grupo 5).</p>
+<p>1.5.4 Con dos réplicas del servicio, ambas intentarían migrar a la vez. EF Core 9 bloquea la base de datos durante la migración, de modo que la segunda espera. Se comprobará en el grupo 10 con el perfil <code>full</code>.</p>
+<h2 id="1-6-mongodb"><a class="anchor" href="#1-6-mongodb" aria-hidden="true">#</a>1.6 MongoDB</h2>
+<p>1.6.1 <code>SampleItemReadRepository</code> hereda de <code>MongoTenantRepository&lt;SampleItemReadModel&gt;</code>. Colección: <code>sample_items</code>.</p>
+<p>1.6.2 El precio se guarda como <code>Decimal128</code>, para que MongoDB pueda compararlo y ordenarlo sin perder precisión. Se configura con un <code>BsonClassMap</code> al cargar la clase.</p>
+<h2 id="1-7-consumidor-sampleitemcreatedconsumer"><a class="anchor" href="#1-7-consumidor-sampleitemcreatedconsumer" aria-hidden="true">#</a>1.7 Consumidor <code>SampleItemCreatedConsumer</code></h2>
+<p>1.7.1 El tenant ya viene fijado por <code>TenantConsumeFilter</code>. El consumidor:</p>
+<ol>
+<li>Comprueba que el <code>TenantId</code> del cuerpo coincide con el de la cabecera. Si no, falla.</li>
+<li>Hace upsert del documento en MongoDB.</li>
+<li>Borra de Redis las claves con el prefijo <code>sample:{tenantId}:items</code>.</li>
+</ol>
+<p>1.7.2 Es idempotente: si el mensaje llega dos veces, el upsert deja el mismo documento. Además, el inbox de MassTransit descarta los duplicados.</p>
+<p>1.7.3 Nombre de su cola en RabbitMQ: prefijo del servicio y nombre del consumidor en kebab-case (por ejemplo, <code>sample-sample-item-created</code>). El nombre exacto se confirmará en el grupo 6.</p>
+<h2 id="1-8-registro-de-dependencias"><a class="anchor" href="#1-8-registro-de-dependencias" aria-hidden="true">#</a>1.8 Registro de dependencias</h2>
+<p>1.8.1 <code>AddSampleInfrastructure(configuración)</code> registra los dos contextos de EF Core, los repositorios, MongoDB, Redis y la mensajería (<code>AddMessaging&lt;SampleDbContext&gt;</code> con el nombre de servicio <code>sample</code>).</p>
+<p>1.8.2 Cadenas de conexión requeridas: <code>WriteConnection</code>, <code>Mongo</code> y <code>Redis</code>. Opcional: <code>ReadConnection</code>. Además, la sección <code>RabbitMq</code> y <code>Mongo:Database</code>.</p>
+
+    </article>
+    <footer class="footer">Generado el 1 de diciembre de 2026 desde <code>docs/03-servicio-sample/infrastructure.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-mapa-de-archivos">1.1 Mapa de archivos</a></li><li><a href="#1-2-sql-server">1.2 SQL Server</a></li><li><a href="#1-3-contexto-de-solo-lectura-replica">1.3 Contexto de solo lectura (réplica)</a></li><li><a href="#1-4-migracion-inicial">1.4 Migración inicial</a></li><li><a href="#1-5-migraciones-e-indices-al-arrancar">1.5 Migraciones e índices al arrancar</a></li><li><a href="#1-6-mongodb">1.6 MongoDB</a></li><li><a href="#1-7-consumidor-sampleitemcreatedconsumer">1.7 Consumidor `SampleItemCreatedConsumer`</a></li><li><a href="#1-8-registro-de-dependencias">1.8 Registro de dependencias</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

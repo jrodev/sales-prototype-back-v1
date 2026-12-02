@@ -42,28 +42,28 @@
     - [x] 2.4.3 Extensiones de Serilog (JSON, con `TenantId` y `CorrelationId`), OpenTelemetry (OTLP) y health checks (`/health/live` y `/health/ready`).
       - Requisitos: 1.4.8.1, 1.4.8.2, 1.4.8.4. Diseño: 1.11.1 a 1.11.3.
 
-- [ ] 3. Servicio plantilla `Sample`
-  - [ ] 3.1 Crear `Sales.Sample.Domain` con la entidad `SampleItem` (Id, TenantId, Name, Price).
+- [x] 3. Servicio plantilla `Sample`
+  - [x] 3.1 Crear `Sales.Sample.Domain` con la entidad `SampleItem` (Id, TenantId, Name, Price).
     - Requisitos: 1.4.1.2, 1.4.1.5. Diseño: 1.7.6.
-  - [ ] 3.2 Crear `Sales.Sample.Contracts` con el evento `SampleItemCreated`.
+  - [x] 3.2 Crear `Sales.Sample.Contracts` con el evento `SampleItemCreated`.
     - Requisitos: 1.4.6.4. Diseño: 1.3.3, 1.10.4.
-  - [ ] 3.3 Crear `Sales.Sample.Application`:
-    - [ ] 3.3.1 Comando `CreateSampleItem` con su validador y su handler.
+  - [x] 3.3 Crear `Sales.Sample.Application`:
+    - [x] 3.3.1 Comando `CreateSampleItem` con su validador y su handler.
       - Requisitos: 1.4.3.1, 1.4.3.2, 1.4.3.5. Diseño: 1.7.
-    - [ ] 3.3.2 Consulta `GetSampleItems` con caché, leyendo del modelo de lectura.
+    - [x] 3.3.2 Consulta `GetSampleItems` con caché, leyendo del modelo de lectura.
       - Requisitos: 1.4.3.3, 1.4.5.2. Diseño: 1.7.4.
-    - [ ] 3.3.3 Interfaces de repositorio de escritura y de lectura.
+    - [x] 3.3.3 Interfaces de repositorio de escritura y de lectura.
       - Requisitos: 1.4.1.3. Diseño: 1.4.2.
-  - [ ] 3.4 Crear `Sales.Sample.Infrastructure`:
-    - [ ] 3.4.1 `DbContext` de EF Core con `WriteConnection` y `ReadConnection`, y la migración inicial.
+  - [x] 3.4 Crear `Sales.Sample.Infrastructure`:
+    - [x] 3.4.1 `DbContext` de EF Core con `WriteConnection` y `ReadConnection`, y la migración inicial.
       - Requisitos: 1.4.4.1, 1.4.4.5. Diseño: 1.9.1, 1.9.3.
-    - [ ] 3.4.2 Aplicación automática de migraciones al iniciar (`ApplyMigrationsOnStartup`).
+    - [x] 3.4.2 Aplicación automática de migraciones al iniciar (`ApplyMigrationsOnStartup`).
       - Requisitos: 1.4.4.3. Diseño: 1.9.2.
-    - [ ] 3.4.3 Repositorio de lectura en MongoDB.
+    - [x] 3.4.3 Repositorio de lectura en MongoDB.
       - Requisitos: 1.4.4.2. Diseño: 1.9.5.
-    - [ ] 3.4.4 Consumidor de `SampleItemCreated` que hace upsert del modelo de lectura e invalida la caché del tenant.
+    - [x] 3.4.4 Consumidor de `SampleItemCreated` que hace upsert del modelo de lectura e invalida la caché del tenant.
       - Requisitos: 1.4.3.4, 1.4.5.4, 1.4.6.3. Diseño: 1.7.1.
-  - [ ] 3.5 Crear `Sales.Sample.Api` con los endpoints `POST /api/sample/items` y `GET /api/sample/items`, el registro de dependencias y el uso de los componentes de `BuildingBlocks.Web`.
+  - [x] 3.5 Crear `Sales.Sample.Api` con los endpoints `POST /api/sample/items` y `GET /api/sample/items`, el registro de dependencias y el uso de los componentes de `BuildingBlocks.Web`.
     - Requisitos: 1.4.3.6, 1.4.8.2. Diseño: 1.4.4.
 
 - [ ] 4. API Gateway

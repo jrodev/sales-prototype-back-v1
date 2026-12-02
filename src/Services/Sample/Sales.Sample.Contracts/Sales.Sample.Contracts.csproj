@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Solo contiene los eventos de integración que publica el servicio. Sin dependencias. -->
+
+</Project>

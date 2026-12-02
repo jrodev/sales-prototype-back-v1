@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dominio, contratos y aplicación de Sample · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="index.html">Resumen</a></li><li><a href="api.html">API de Sample</a></li><li><a class="active" href="application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="infrastructure.html">Infraestructura de Sample</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-dominio-contratos-y-aplicacion-de-sample"><a class="anchor" href="#1-dominio-contratos-y-aplicacion-de-sample" aria-hidden="true">#</a>1. Dominio, contratos y aplicación de <code>Sample</code></h1>
+<h2 id="1-1-sales-sample-domain"><a class="anchor" href="#1-1-sales-sample-domain" aria-hidden="true">#</a>1.1 <code>Sales.Sample.Domain</code></h2>
+<p>1.1.1 Entidad <code>SampleItem</code>, que hereda de <code>TenantAggregateRoot</code> (por tanto tiene <code>Id</code> y <code>TenantId</code>).</p>
+<div class="table-wrap"><table><thead><tr><th>Propiedad</th><th>Tipo</th><th>Regla</th></tr></thead><tbody>
+<tr><td><code>Name</code></td><td><code>string</code></td><td>Obligatorio, máximo 200 caracteres (<code>NameMaxLength</code>), se guarda sin espacios al inicio ni al final</td></tr>
+<tr><td><code>Price</code></td><td><code>decimal</code></td><td>No puede ser negativo</td></tr>
+<tr><td><code>CreatedOn</code></td><td><code>DateTimeOffset</code></td><td>Fecha y hora UTC de creación</td></tr>
+</tbody></table></div>
+<p>1.1.2 Se crea solo con <code>SampleItem.Create(nombre, precio)</code>. Las propiedades tienen <code>private set</code> y el constructor sin parámetros es privado (lo usa EF Core). Así la entidad no puede quedar en un estado inválido desde fuera.</p>
+<p>1.1.3 <code>Create</code> no asigna <code>TenantId</code>: lo hace <code>TenantDbContext</code> al guardar.</p>
+<h2 id="1-2-sales-sample-contracts"><a class="anchor" href="#1-2-sales-sample-contracts" aria-hidden="true">#</a>1.2 <code>Sales.Sample.Contracts</code></h2>
+<p>1.2.1 Evento de integración <code>SampleItemCreated</code>, un <code>record</code> inmutable:</p>
+<div class="table-wrap"><table><thead><tr><th>Campo</th><th>Contenido</th></tr></thead><tbody>
+<tr><td><code>EventId</code></td><td>Identificador único del evento</td></tr>
+<tr><td><code>OccurredOn</code></td><td>Momento de la creación, en UTC</td></tr>
+<tr><td><code>TenantId</code></td><td>Tenant dueño del ítem</td></tr>
+<tr><td><code>ItemId</code>, <code>Name</code>, <code>Price</code></td><td>Datos del ítem</td></tr>
+</tbody></table></div>
+<p>1.2.2 El proyecto no tiene dependencias, para que otros servicios puedan referenciarlo sin arrastrar el resto de <code>Sample</code>.</p>
+<p>1.2.3 El <code>TenantId</code> viaja dos veces: en el cuerpo y en la cabecera <code>X-Tenant-Id</code>. El consumidor comprueba que coincidan.</p>
+<h2 id="1-3-comando-createsampleitem"><a class="anchor" href="#1-3-comando-createsampleitem" aria-hidden="true">#</a>1.3 Comando <code>CreateSampleItem</code></h2>
+<p>1.3.1 Archivo: <code>Sales.Sample.Application/Items/CreateSampleItem.cs</code>.</p>
+<div class="code-block"><span class="code-lang">csharp</span><pre><code class="language-csharp">public sealed record CreateSampleItem(string Name, decimal Price) : ICommand&lt;Guid&gt;;</code></pre></div>
+<p>1.3.2 <strong>Validador</strong> (se ejecuta antes del handler por <code>ValidationBehavior</code>): <code>Name</code> no vacío y de 200 caracteres como máximo, y <code>Price</code> mayor o igual a cero. Si falla, la API responde 400.</p>
+<p>1.3.3 <strong>Handler</strong>, en este orden:</p>
+<ol>
+<li>Crea el <code>SampleItem</code> y lo agrega al repositorio de escritura.</li>
+<li>Publica <code>SampleItemCreated</code> con <code>IEventBus</code>.</li>
+<li>Llama a <code>SaveChangesAsync</code>, que guarda el ítem y el evento (outbox) en la misma transacción.</li>
+<li>Devuelve el <code>Id</code> del ítem.</li>
+</ol>
+<p>1.3.4 El orden 2 antes de 3 es obligatorio: con el outbox, <code>Publish</code> no envía nada a RabbitMQ, solo deja el mensaje preparado para que <code>SaveChanges</code> lo guarde.</p>
+<h2 id="1-4-consulta-getsampleitems"><a class="anchor" href="#1-4-consulta-getsampleitems" aria-hidden="true">#</a>1.4 Consulta <code>GetSampleItems</code></h2>
+<p>1.4.1 Archivo: <code>Sales.Sample.Application/Items/GetSampleItems.cs</code>. Devuelve una lista de <code>SampleItemDto(Id, Name, Price, CreatedOn)</code> ordenada por fecha de creación.</p>
+<p>1.4.2 Pasos:</p>
+<ol>
+<li>Construye la clave <code>sample:{tenantId}:items</code>.</li>
+<li>Si está en Redis, devuelve la lista guardada.</li>
+<li>Si no, lee el modelo de lectura desde MongoDB, la guarda en Redis durante 5 minutos y la devuelve.</li>
+</ol>
+<p>1.4.3 La consulta nunca usa EF Core ni SQL Server, según el diseño 1.7.4.</p>
+<h2 id="1-5-abstracciones"><a class="anchor" href="#1-5-abstracciones" aria-hidden="true">#</a>1.5 Abstracciones</h2>
+<div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Uso</th><th>Implementación (Infrastructure)</th></tr></thead><tbody>
+<tr><td><code>ISampleItemWriteRepository</code></td><td><code>Add</code> y <code>SaveChangesAsync</code></td><td><code>SampleItemWriteRepository</code> (EF Core)</td></tr>
+<tr><td><code>ISampleItemReadRepository</code></td><td><code>GetAllAsync</code> y <code>UpsertAsync</code></td><td><code>SampleItemReadRepository</code> (MongoDB)</td></tr>
+<tr><td><code>SampleItemReadModel</code></td><td>Documento del modelo de lectura (<code>ITenantDocument</code>)</td><td>Colección <code>sample_items</code></td></tr>
+</tbody></table></div>
+<p>1.5.1 La capa de aplicación define las interfaces y no conoce EF Core, MongoDB ni MassTransit.</p>
+<h2 id="1-6-sampleapplicationmarker"><a class="anchor" href="#1-6-sampleapplicationmarker" aria-hidden="true">#</a>1.6 <code>SampleApplicationMarker</code></h2>
+<p>1.6.1 Clase vacía cuyo ensamblado se pasa a <code>AddApplicationBuildingBlocks</code> para registrar los handlers y validadores de este proyecto.</p>
+
+    </article>
+    <footer class="footer">Generado el 1 de diciembre de 2026 desde <code>docs/03-servicio-sample/application.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-sales-sample-domain">1.1 `Sales.Sample.Domain`</a></li><li><a href="#1-2-sales-sample-contracts">1.2 `Sales.Sample.Contracts`</a></li><li><a href="#1-3-comando-createsampleitem">1.3 Comando `CreateSampleItem`</a></li><li><a href="#1-4-consulta-getsampleitems">1.4 Consulta `GetSampleItems`</a></li><li><a href="#1-5-abstracciones">1.5 Abstracciones</a></li><li><a href="#1-6-sampleapplicationmarker">1.6 `SampleApplicationMarker`</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sales.Sample.Domain\Sales.Sample.Domain.csproj" />
+    <ProjectReference Include="..\Sales.Sample.Contracts\Sales.Sample.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Sales.BuildingBlocks.Application\Sales.BuildingBlocks.Application.csproj" />
+  </ItemGroup>
+
+</Project>

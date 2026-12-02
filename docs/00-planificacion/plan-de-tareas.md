@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 1 | Repositorio y solución base | Completado | [01-repositorio-base](../01-repositorio-base/README.md) |
 | 2 | Componentes compartidos (BuildingBlocks) | Completado (sin pruebas de ejecución) | [02-building-blocks](../02-building-blocks/README.md) |
-| 3 | Servicio plantilla `Sample` | Pendiente | |
+| 3 | Servicio plantilla `Sample` | Completado (sin ejecutar) | [03-servicio-sample](../03-servicio-sample/README.md) |
 | 4 | API Gateway (YARP) | Pendiente | |
 | 5 | Infraestructura y contenedores | Pendiente | |
 | 6 | Punto de control: ejecución local | Pendiente | |

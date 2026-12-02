@@ -11,6 +11,7 @@
 | Carpeta | Archivo | Contenido |
 |---|---|---|
 | `Messaging` | `Cqrs.cs` | Interfaces de comandos, consultas y handlers |
+| `Messaging` | `IEventBus.cs` | Publicación de eventos de integración (agregado en el grupo 3) |
 | `Behaviors` | `ValidationBehavior.cs` | Validación automática |
 | `Behaviors` | `LoggingBehavior.cs` | Log de cada operación |
 | `Tenancy` | `TenantContext.cs` | Tenant de la operación en curso |
@@ -70,31 +71,24 @@ var prefix = CacheKeys.PrefixFor("sample", tenantId, "items");  // para invalida
 
 1.7.4 Como todas las claves incluyen el tenant, una empresa nunca lee la caché de otra.
 
-## 1.8 `ITenantDocument`
+## 1.8 `IEventBus` (agregado en el grupo 3)
 
-1.8.1 Interfaz con `Id` y `TenantId` para los modelos de lectura que se guardan en MongoDB. `MongoTenantRepository` (en Infrastructure) la exige.
+1.8.1 `PublishAsync(evento)` publica un evento de integración sin que la capa de aplicación dependa de MassTransit. La implementación (`MassTransitEventBus`) está en Infrastructure.
 
-## 1.9 Registro de dependencias
+1.8.2 Con el outbox activado, el evento se guarda en la base de datos al llamar a `SaveChanges`. Por eso se publica antes de guardar.
 
-1.9.1 `AddApplicationBuildingBlocks(params Assembly[])` hace lo siguiente:
-- 1.9.1.1 Registra MediatR y los handlers de los ensamblados indicados.
-- 1.9.1.2 Añade los comportamientos de logging y de validación.
-- 1.9.1.3 Registra los validadores de FluentValidation de los ensamblados (incluidos los internos).
-- 1.9.1.4 Registra `TenantContext` y `CorrelationContext` con alcance por petición, junto con sus interfaces.
+## 1.9 `ITenantDocument`
 
-## 1.10 Ejemplo de uso previsto
+1.9.1 Interfaz con `Id` y `TenantId` para los modelos de lectura que se guardan en MongoDB. `MongoTenantRepository` (en Infrastructure) la exige.
 
-1.10.1 Comando y validador de la plantilla (se implementan en el grupo 3):
+## 1.10 Registro de dependencias
 
-```csharp
-public sealed record CreateSampleItem(string Name, decimal Price) : ICommand<Guid>;
+1.10.1 `AddApplicationBuildingBlocks(params Assembly[])` hace lo siguiente:
+- 1.10.1.1 Registra MediatR y los handlers de los ensamblados indicados.
+- 1.10.1.2 Añade los comportamientos de logging y de validación.
+- 1.10.1.3 Registra los validadores de FluentValidation de los ensamblados (incluidos los internos).
+- 1.10.1.4 Registra `TenantContext` y `CorrelationContext` con alcance por petición, junto con sus interfaces.
 
-public sealed class CreateSampleItemValidator : AbstractValidator<CreateSampleItem>
-{
-    public CreateSampleItemValidator()
-    {
-        RuleFor(x => x.Name).NotEmpty().MaximumLength(200);
-        RuleFor(x => x.Price).GreaterThanOrEqualTo(0);
-    }
-}
-```
+## 1.11 Ejemplo de uso
+
+1.11.1 El comando y el validador reales del servicio plantilla están en `src/Services/Sample/Sales.Sample.Application/Items/CreateSampleItem.cs`. Se explican en [03-servicio-sample/application.md](../03-servicio-sample/application.md).

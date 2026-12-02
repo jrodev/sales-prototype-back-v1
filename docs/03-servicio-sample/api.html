@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API de Sample · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="index.html">Resumen</a></li><li><a class="active" href="api.html">API de Sample</a></li><li><a href="application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="infrastructure.html">Infraestructura de Sample</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-api-de-sample"><a class="anchor" href="#1-api-de-sample" aria-hidden="true">#</a>1. API de <code>Sample</code></h1>
+<h2 id="1-1-ubicacion"><a class="anchor" href="#1-1-ubicacion" aria-hidden="true">#</a>1.1 Ubicación</h2>
+<p>1.1.1 <code>src/Services/Sample/Sales.Sample.Api/</code>. Proyecto web (<code>Microsoft.NET.Sdk.Web</code>).</p>
+<h2 id="1-2-endpoints"><a class="anchor" href="#1-2-endpoints" aria-hidden="true">#</a>1.2 Endpoints</h2>
+<div class="table-wrap"><table><thead><tr><th>Método</th><th>Ruta</th><th>Cuerpo</th><th>Respuesta</th></tr></thead><tbody>
+<tr><td><code>POST</code></td><td><code>/api/sample/items</code></td><td><code>{ &quot;name&quot;: &quot;...&quot;, &quot;price&quot;: 10.5 }</code></td><td>201 con <code>{ &quot;id&quot;: &quot;...&quot; }</code></td></tr>
+<tr><td><code>GET</code></td><td><code>/api/sample/items</code></td><td></td><td>200 con la lista de ítems del tenant</td></tr>
+<tr><td><code>GET</code></td><td><code>/health/live</code></td><td></td><td>Estado del proceso</td></tr>
+<tr><td><code>GET</code></td><td><code>/health/ready</code></td><td></td><td>Estado de SQL Server, MongoDB, Redis y RabbitMQ</td></tr>
+</tbody></table></div>
+<p>1.2.1 Todas las rutas <code>/api/...</code> exigen la cabecera <code>X-Tenant-Id</code> con un GUID. Sin ella responden 400.</p>
+<p>1.2.2 Los endpoints solo traducen HTTP a comandos y consultas con <code>ISender</code> de MediatR. No contienen lógica.</p>
+<h2 id="1-3-respuestas-de-error"><a class="anchor" href="#1-3-respuestas-de-error" aria-hidden="true">#</a>1.3 Respuestas de error</h2>
+<div class="table-wrap"><table><thead><tr><th>Caso</th><th>Código</th></tr></thead><tbody>
+<tr><td>Falta <code>X-Tenant-Id</code> o no es un GUID</td><td>400 &quot;Tenant no válido&quot;</td></tr>
+<tr><td>Nombre vacío, de más de 200 caracteres, o precio negativo</td><td>400 con los errores por campo</td></tr>
+<tr><td>Error inesperado</td><td>500 sin detalles internos</td></tr>
+</tbody></table></div>
+<h2 id="1-4-consistencia-eventual"><a class="anchor" href="#1-4-consistencia-eventual" aria-hidden="true">#</a>1.4 Consistencia eventual</h2>
+<p>1.4.1 <code>POST</code> escribe en SQL Server. El <code>GET</code> lee de MongoDB, que se actualiza cuando llega el evento. Un <code>GET</code> justo después de un <code>POST</code> puede no mostrar todavía el ítem nuevo.</p>
+<p>1.4.2 Además, la lista se guarda en caché 5 minutos. El consumidor la invalida al procesar el evento, de modo que el retraso queda limitado al tiempo de entrega del mensaje.</p>
+<h2 id="1-5-ejemplo-de-uso"><a class="anchor" href="#1-5-ejemplo-de-uso" aria-hidden="true">#</a>1.5 Ejemplo de uso</h2>
+<p>1.5.1 Una vez que el entorno esté levantado (grupos 5 y 6):</p>
+<div class="code-block"><span class="code-lang">powershell</span><pre><code class="language-powershell">$tenant = &quot;11111111-1111-1111-1111-111111111111&quot;
+Invoke-RestMethod -Method Post -Uri http://localhost:5000/api/sample/items `
+  -Headers @{ &quot;X-Tenant-Id&quot; = $tenant } -ContentType &quot;application/json&quot; `
+  -Body '{ &quot;name&quot;: &quot;Producto de prueba&quot;, &quot;price&quot;: 25.90 }'
+
+Invoke-RestMethod -Uri http://localhost:5000/api/sample/items -Headers @{ &quot;X-Tenant-Id&quot; = $tenant }</code></pre></div>
+<p>1.5.2 El puerto exacto se define en los grupos 4 y 5 (Gateway y Docker Compose).</p>
+<h2 id="1-6-program-cs"><a class="anchor" href="#1-6-program-cs" aria-hidden="true">#</a>1.6 <code>Program.cs</code></h2>
+<p>1.6.1 Orden de arranque:</p>
+<ol>
+<li>Observabilidad (Serilog y OpenTelemetry).</li>
+<li>Manejo de errores, capa de aplicación, infraestructura y health checks.</li>
+<li>Migraciones e índice de MongoDB (<code>SampleInfrastructureInitializer</code>).</li>
+<li>Middlewares de errores, correlación y tenant.</li>
+<li>Rutas de health checks y de la API.</li>
+</ol>
+<p>1.6.2 Termina con <code>public partial class Program;</code>, que permite usar <code>WebApplicationFactory&lt;Program&gt;</code> en las pruebas del grupo 7.</p>
+<h2 id="1-7-configuracion"><a class="anchor" href="#1-7-configuracion" aria-hidden="true">#</a>1.7 Configuración</h2>
+<p>1.7.1 <code>appsettings.json</code> contiene solo valores no sensibles: niveles de log, <code>ApplyMigrationsOnStartup</code> (false), <code>Mongo:Database</code> (<code>salessample</code>) y <code>RabbitMq:Host</code> (<code>localhost</code>).</p>
+<p>1.7.2 Las cadenas de conexión y las contraseñas NO están en el repositorio. Se pasan por variables de entorno, por ejemplo <code>ConnectionStrings__WriteConnection</code>, o por user-secrets en desarrollo local. Se definen en el <code>.env</code> del grupo 5.</p>
+
+    </article>
+    <footer class="footer">Generado el 1 de diciembre de 2026 desde <code>docs/03-servicio-sample/api.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-ubicacion">1.1 Ubicación</a></li><li><a href="#1-2-endpoints">1.2 Endpoints</a></li><li><a href="#1-3-respuestas-de-error">1.3 Respuestas de error</a></li><li><a href="#1-4-consistencia-eventual">1.4 Consistencia eventual</a></li><li><a href="#1-5-ejemplo-de-uso">1.5 Ejemplo de uso</a></li><li><a href="#1-6-program-cs">1.6 `Program.cs`</a></li><li><a href="#1-7-configuracion">1.7 Configuración</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

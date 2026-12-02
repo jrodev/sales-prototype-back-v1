@@ -17,6 +17,7 @@
 | `Mongo` | `MongoServiceCollectionExtensions.cs` | `AddMongo` y creación de índice por tenant |
 | `Messaging` | `MessagingServiceCollectionExtensions.cs` | `AddMessaging<TDbContext>` |
 | `Messaging` | `TenantMessageFilters.cs` | Filtros de publicación y consumo |
+| `Messaging` | `MassTransitEventBus.cs` | Implementación de `IEventBus`; `AddMessaging` la registra (agregado en el grupo 3) |
 
 ## 1.3 `TenantDbContext` (SQL Server con EF Core)
 
