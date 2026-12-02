@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupo 4: API Gateway con YARP · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="../03-servicio-sample/index.html">Resumen</a></li><li><a href="../03-servicio-sample/api.html">API de Sample</a></li><li><a href="../03-servicio-sample/application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="../03-servicio-sample/infrastructure.html">Infraestructura de Sample</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 4: API Gateway con YARP</div><ul><li><a class="active" href="index.html">Resumen</a></li><li><a href="codigo.html">Código del Gateway</a></li><li><a href="configuracion.html">Configuración del Gateway</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-grupo-4-api-gateway-con-yarp"><a class="anchor" href="#1-grupo-4-api-gateway-con-yarp" aria-hidden="true">#</a>1. Grupo 4: API Gateway con YARP</h1>
+<h2 id="1-1-objetivo"><a class="anchor" href="#1-1-objetivo" aria-hidden="true">#</a>1.1 Objetivo</h2>
+<p>1.1.1 Crear el punto único de entrada HTTP de la plataforma. El Gateway enruta cada petición al microservicio que corresponde, reparte la carga entre sus instancias, retira las que fallan y garantiza el identificador de correlación.</p>
+<p>1.1.2 Cumple el requisito 1.4.2 del Spec 0 (criterios 1.4.2.1 a 1.4.2.4).</p>
+<h2 id="1-2-tareas-realizadas"><a class="anchor" href="#1-2-tareas-realizadas" aria-hidden="true">#</a>1.2 Tareas realizadas</h2>
+<div class="table-wrap"><table><thead><tr><th>Tarea</th><th>Descripción</th><th>Estado</th></tr></thead><tbody>
+<tr><td>4.1</td><td><code>Sales.Gateway</code> con YARP, la ruta <code>/api/sample/**</code> y el clúster <code>sample</code> con RoundRobin</td><td>Completada</td></tr>
+<tr><td>4.2</td><td>Health checks activos hacia <code>/health/ready</code> de cada instancia</td><td>Completada</td></tr>
+<tr><td>4.3</td><td>Generar y propagar <code>X-Correlation-Id</code>, y reenviar <code>X-Tenant-Id</code></td><td>Completada</td></tr>
+</tbody></table></div>
+<h2 id="1-3-arquitectura"><a class="anchor" href="#1-3-arquitectura" aria-hidden="true">#</a>1.3 Arquitectura</h2>
+<pre class="mermaid">flowchart LR
+    C[Cliente] --&gt;|:5000| G[Sales.Gateway]
+    G --&gt;|/api/sample/**| D{Resolver DNS}
+    D --&gt; S1[Sample instancia 1]
+    D --&gt; S2[Sample instancia 2]
+    G -. sondeo /health/ready cada 10 s .-&gt; S1
+    G -. sondeo /health/ready cada 10 s .-&gt; S2</pre>
+<p>1.3.1 El detalle está en <a href="codigo.html">código</a> y <a href="configuracion.html">configuración</a>.</p>
+<h2 id="1-4-paquete-nuevo"><a class="anchor" href="#1-4-paquete-nuevo" aria-hidden="true">#</a>1.4 Paquete nuevo</h2>
+<p>1.4.1 <code>Yarp.ReverseProxy</code> 2.3.0, licencia MIT. Su destino <code>net8.0</code> funciona en .NET 9 y solo depende de <code>System.IO.Hashing</code> 8.0.0, de modo que no arrastra paquetes <code>Microsoft.Extensions</code> 11 (el problema que tuvo OpenTelemetry en el grupo 2). Se agregó a <code>Directory.Packages.props</code>.</p>
+<h2 id="1-5-puertos-locales"><a class="anchor" href="#1-5-puertos-locales" aria-hidden="true">#</a>1.5 Puertos locales</h2>
+<div class="table-wrap"><table><thead><tr><th>Aplicación</th><th>Puerto local (sin Docker)</th><th>Puerto en contenedor (grupo 5)</th></tr></thead><tbody>
+<tr><td><code>Sales.Gateway</code></td><td>5000</td><td>8080, publicado hacia el host</td></tr>
+<tr><td><code>Sales.Sample.Api</code></td><td>5101</td><td>8080, solo en la red interna de Docker</td></tr>
+</tbody></table></div>
+<h2 id="1-6-verificacion-realizada-en-ejecucion"><a class="anchor" href="#1-6-verificacion-realizada-en-ejecucion" aria-hidden="true">#</a>1.6 Verificación realizada en ejecución</h2>
+<p>1.6.1 A diferencia de los grupos anteriores, el Gateway sí se probó en ejecución, porque no necesita bases de datos. Como el servicio <code>Sample</code> no puede arrancar sin SQL Server, MongoDB, Redis y RabbitMQ, en su lugar se usó un servidor de eco en el puerto 5101 que devuelve la ruta y las cabeceras que recibe.</p>
+<p>1.6.2 Resultados:</p>
+<div class="table-wrap"><table><thead><tr><th>N.º</th><th>Prueba</th><th>Resultado esperado</th><th>Resultado obtenido</th></tr></thead><tbody>
+<tr><td>T1</td><td><code>GET /health/live</code> del Gateway</td><td>200</td><td>200 <code>Healthy</code></td></tr>
+<tr><td>T2</td><td><code>GET /api/sample/items?x=1</code> con tenant y sin correlación</td><td>El servicio recibe la ruta con la consulta, el tenant y una correlación generada; la respuesta trae la misma correlación</td><td>200. El eco recibió <code>/api/sample/items?x=1</code>, el tenant <code>1111…</code> y la correlación <code>50384728…</code>, que también volvió en la respuesta</td></tr>
+<tr><td>T3</td><td>Igual, con <code>X-Correlation-Id: prueba-123</code></td><td>La correlación del cliente se conserva</td><td>200. El eco recibió <code>prueba-123</code> y la respuesta trajo <code>prueba-123</code></td></tr>
+<tr><td>T4</td><td><code>GET /api/otra</code></td><td>404</td><td>404</td></tr>
+<tr><td>T5</td><td>Destino detenido, política por defecto</td><td>Retirar el destino</td><td>El Gateway lo marcó <code>Unhealthy</code> tras 2 sondeos fallidos, pero respondió 502 (ver 1.7.1)</td></tr>
+<tr><td>T6</td><td><code>GET /health/live</code> con el destino caído</td><td>El Gateway sigue sano</td><td>200 <code>Healthy</code></td></tr>
+<tr><td>T7</td><td>Destino detenido, política <code>HealthyAndUnknown</code></td><td>503</td><td>503. El log registró <code>NoAvailableDestinations</code> tras marcar el destino <code>Unhealthy</code> con 2 sondeos fallidos (10:50:53 y 10:51:07)</td></tr>
+<tr><td>T8</td><td>Destino vuelve a responder</td><td>200 tras el siguiente sondeo</td><td>200 con el cuerpo del eco</td></tr>
+</tbody></table></div>
+<p>1.6.3 En los logs del Gateway se comprobó también que cada línea de una petición incluye <code>CorrelationId</code> y <code>Service = gateway</code>.</p>
+<p>1.6.4 La solución completa (10 proyectos) compila con 0 errores y 0 advertencias.</p>
+<h2 id="1-7-problemas-encontrados-y-como-se-resolvieron"><a class="anchor" href="#1-7-problemas-encontrados-y-como-se-resolvieron" aria-hidden="true">#</a>1.7 Problemas encontrados y cómo se resolvieron</h2>
+<p>1.7.1 <strong>Tráfico a destinos caídos.</strong> La política de destinos disponibles por defecto de YARP es <code>HealthyOrPanic</code>: si ningún destino está sano, vuelve a usarlos todos (&quot;modo pánico&quot;). Con el único destino caído, el Gateway seguía intentando y devolvía 502. Esto no cumple el criterio 1.4.2.3. Se configuró <code>AvailableDestinationsPolicy: HealthyAndUnknown</code>, con la que el Gateway responde 503 cuando no queda ningún destino sano. Fuente: <a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/yarp/dests-health-checks?view=aspnetcore-9.0" target="_blank" rel="noopener noreferrer">documentación de health checks de YARP</a>.</p>
+<p>1.7.2 <strong>Consecuencia de esa decisión.</strong> <code>/health/ready</code> comprueba SQL Server, MongoDB, Redis y RabbitMQ. Si una de esas dependencias cae, todas las réplicas quedan no sanas y el Gateway devuelve 503 para todo el servicio, aunque parte de él pudiera funcionar. Es el comportamiento que pide el requisito, pero hay que tenerlo presente. Si en el futuro se prefiere disponibilidad parcial, la alternativa es sondear una ruta más ligera o volver a <code>HealthyOrPanic</code>.</p>
+<p>1.7.3 <strong>Servidor de prueba que no se detenía.</strong> Al cerrar la terminal en segundo plano, el servidor de eco siguió vivo en su proceso de PowerShell (el Gateway no registró más fallos de sondeo). Se identificó el proceso con <code>netsh http show servicestate</code> (PID 26192) y se detuvo. En la segunda ronda se usó <code>Start-Job</code>, que se detiene de forma fiable con <code>Stop-Job</code>.</p>
+<h2 id="1-8-que-no-se-ha-verificado"><a class="anchor" href="#1-8-que-no-se-ha-verificado" aria-hidden="true">#</a>1.8 Qué NO se ha verificado</h2>
+<p>1.8.1 El reparto RoundRobin entre varias instancias y el resolver DNS. Requieren varias réplicas en Docker y se comprueban en el grupo 10 con el perfil <code>full</code>.</p>
+<p>1.8.2 El enrutamiento hacia el servicio <code>Sample</code> real. Se comprueba en el grupo 6.</p>
+<p>1.8.3 La exportación de trazas del Gateway al panel de observabilidad. Se comprueba cuando exista el panel (grupo 5).</p>
+<h2 id="1-9-como-ejecutarlo-en-local"><a class="anchor" href="#1-9-como-ejecutarlo-en-local" aria-hidden="true">#</a>1.9 Cómo ejecutarlo en local</h2>
+<div class="code-block"><span class="code-lang">powershell</span><pre><code class="language-powershell">dotnet run --project src/Gateway/Sales.Gateway --launch-profile http</code></pre></div>
+<p>1.9.1 Con <code>ASPNETCORE_ENVIRONMENT=Development</code> (lo fija el perfil <code>http</code>), el Gateway envía <code>/api/sample/**</code> a <code>http://localhost:5101</code>.</p>
+<h2 id="1-10-documentos-de-este-grupo"><a class="anchor" href="#1-10-documentos-de-este-grupo" aria-hidden="true">#</a>1.10 Documentos de este grupo</h2>
+<p>1.10.1 <a href="codigo.html">Código</a> y <a href="configuracion.html">Configuración</a>.</p>
+
+    </article>
+    <footer class="footer">Generado el 2 de diciembre de 2026 desde <code>docs/04-api-gateway/README.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-objetivo">1.1 Objetivo</a></li><li><a href="#1-2-tareas-realizadas">1.2 Tareas realizadas</a></li><li><a href="#1-3-arquitectura">1.3 Arquitectura</a></li><li><a href="#1-4-paquete-nuevo">1.4 Paquete nuevo</a></li><li><a href="#1-5-puertos-locales">1.5 Puertos locales</a></li><li><a href="#1-6-verificacion-realizada-en-ejecucion">1.6 Verificación realizada en ejecución</a></li><li><a href="#1-7-problemas-encontrados-y-como-se-resolvieron">1.7 Problemas encontrados y cómo se resolvieron</a></li><li><a href="#1-8-que-no-se-ha-verificado">1.8 Qué NO se ha verificado</a></li><li><a href="#1-9-como-ejecutarlo-en-local">1.9 Cómo ejecutarlo en local</a></li><li><a href="#1-10-documentos-de-este-grupo">1.10 Documentos de este grupo</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

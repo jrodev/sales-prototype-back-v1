@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Código del Gateway · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="../03-servicio-sample/index.html">Resumen</a></li><li><a href="../03-servicio-sample/api.html">API de Sample</a></li><li><a href="../03-servicio-sample/application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="../03-servicio-sample/infrastructure.html">Infraestructura de Sample</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 4: API Gateway con YARP</div><ul><li><a href="index.html">Resumen</a></li><li><a class="active" href="codigo.html">Código del Gateway</a></li><li><a href="configuracion.html">Configuración del Gateway</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-codigo-del-gateway"><a class="anchor" href="#1-codigo-del-gateway" aria-hidden="true">#</a>1. Código del Gateway</h1>
+<h2 id="1-1-proyecto"><a class="anchor" href="#1-1-proyecto" aria-hidden="true">#</a>1.1 Proyecto</h2>
+<p>1.1.1 <code>src/Gateway/Sales.Gateway/</code>, proyecto web (<code>Microsoft.NET.Sdk.Web</code>).</p>
+<p>1.1.2 Dependencias:</p>
+<div class="table-wrap"><table><thead><tr><th>Dependencia</th><th>Motivo</th></tr></thead><tbody>
+<tr><td><code>Yarp.ReverseProxy</code> 2.3.0</td><td>Proxy inverso, balanceo y health checks</td></tr>
+<tr><td><code>Sales.BuildingBlocks.Web</code></td><td>Solo observabilidad (Serilog y OpenTelemetry) y health checks propios</td></tr>
+</tbody></table></div>
+<p>1.1.3 El Gateway no usa la capa de aplicación, ni MediatR, ni bases de datos.</p>
+<h2 id="1-2-archivos"><a class="anchor" href="#1-2-archivos" aria-hidden="true">#</a>1.2 Archivos</h2>
+<div class="table-wrap"><table><thead><tr><th>Archivo</th><th>Contenido</th></tr></thead><tbody>
+<tr><td><code>Program.cs</code></td><td>Arranque: observabilidad, health checks, YARP y resolver DNS</td></tr>
+<tr><td><code>GatewayCorrelationMiddleware.cs</code></td><td>Garantiza el identificador de correlación</td></tr>
+<tr><td><code>appsettings.json</code> y <code>appsettings.Development.json</code></td><td>Rutas y clústeres, ver <a href="configuracion.html">configuración</a></td></tr>
+</tbody></table></div>
+<h2 id="1-3-program-cs"><a class="anchor" href="#1-3-program-cs" aria-hidden="true">#</a>1.3 <code>Program.cs</code></h2>
+<p>1.3.1 Orden de arranque:</p>
+<ol>
+<li><code>AddSalesObservability(&quot;gateway&quot;)</code>: logs JSON con <code>Service = gateway</code>, trazas y métricas.</li>
+<li><code>AddSalesHealthChecks</code>: como el Gateway no tiene cadenas de conexión, solo registra el check <code>self</code>.</li>
+<li><code>AddReverseProxy().LoadFromConfig(...)</code>: carga rutas y clústeres desde la sección <code>ReverseProxy</code>.</li>
+<li>Si <code>Gateway:UseDnsDestinationResolver</code> es verdadero, agrega el resolver DNS (IPv4, refresco configurable).</li>
+</ol>
+<p>1.3.2 Orden de la tubería de peticiones:</p>
+<ol>
+<li><code>GatewayCorrelationMiddleware</code>.</li>
+<li><code>/health/live</code> y <code>/health/ready</code> del propio Gateway.</li>
+<li><code>MapReverseProxy()</code>: reenvía el resto a los servicios.</li>
+</ol>
+<h2 id="1-4-gatewaycorrelationmiddleware"><a class="anchor" href="#1-4-gatewaycorrelationmiddleware" aria-hidden="true">#</a>1.4 <code>GatewayCorrelationMiddleware</code></h2>
+<p>1.4.1 Si la petición trae <code>X-Correlation-Id</code> válido (no vacío, 100 caracteres como máximo), lo conserva. Si no, genera uno nuevo.</p>
+<p>1.4.2 Escribe el valor en las cabeceras de la petición. YARP reenvía las cabeceras al servicio, así que la correlación generada en el Gateway llega al microservicio.</p>
+<p>1.4.3 Escribe el valor en la respuesta (con <code>OnStarting</code>, para que también funcione cuando la respuesta viene del servicio) y lo agrega a los logs del Gateway.</p>
+<p>1.4.4 No se usa el <code>CorrelationMiddleware</code> de BuildingBlocks porque depende del contexto de correlación de la capa de aplicación, que el Gateway no registra.</p>
+<h2 id="1-5-tenant"><a class="anchor" href="#1-5-tenant" aria-hidden="true">#</a>1.5 Tenant</h2>
+<p>1.5.1 El Gateway no valida el tenant. Reenvía la cabecera <code>X-Tenant-Id</code> sin cambios, como cualquier otra cabecera, y cada servicio la valida con su <code>TenantMiddleware</code>.</p>
+<p>1.5.2 En el Spec 1 el Gateway pasará a tomar el tenant del claim <code>tenant_id</code> del JWT, y descartará el <code>X-Tenant-Id</code> que envíe el cliente (diseño 1.6.6).</p>
+
+    </article>
+    <footer class="footer">Generado el 2 de diciembre de 2026 desde <code>docs/04-api-gateway/codigo.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-proyecto">1.1 Proyecto</a></li><li><a href="#1-2-archivos">1.2 Archivos</a></li><li><a href="#1-3-program-cs">1.3 `Program.cs`</a></li><li><a href="#1-4-gatewaycorrelationmiddleware">1.4 `GatewayCorrelationMiddleware`</a></li><li><a href="#1-5-tenant">1.5 Tenant</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

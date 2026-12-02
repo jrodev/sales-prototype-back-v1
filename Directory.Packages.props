@@ -34,6 +34,11 @@
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.23" />
   </ItemGroup>
 
+  <ItemGroup Label="Gateway">
+    <!-- YARP 2.3.0 (MIT). Su destino net8.0 funciona en .NET 9 y no arrastra Microsoft.Extensions 11. -->
+    <PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0" />
+  </ItemGroup>
+
   <ItemGroup Label="Observabilidad">
     <PackageVersion Include="Serilog.AspNetCore" Version="9.0.0" />
     <PackageVersion Include="Serilog.Formatting.Compact" Version="3.0.0" />

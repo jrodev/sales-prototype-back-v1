@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuración del Gateway · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="../03-servicio-sample/index.html">Resumen</a></li><li><a href="../03-servicio-sample/api.html">API de Sample</a></li><li><a href="../03-servicio-sample/application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="../03-servicio-sample/infrastructure.html">Infraestructura de Sample</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 4: API Gateway con YARP</div><ul><li><a href="index.html">Resumen</a></li><li><a href="codigo.html">Código del Gateway</a></li><li><a class="active" href="configuracion.html">Configuración del Gateway</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-configuracion-del-gateway"><a class="anchor" href="#1-configuracion-del-gateway" aria-hidden="true">#</a>1. Configuración del Gateway</h1>
+<h2 id="1-1-archivos"><a class="anchor" href="#1-1-archivos" aria-hidden="true">#</a>1.1 Archivos</h2>
+<div class="table-wrap"><table><thead><tr><th>Archivo</th><th>Uso</th></tr></thead><tbody>
+<tr><td><code>appsettings.json</code></td><td>Configuración base, pensada para Docker: destino <code>http://sample:8080</code> y resolver DNS activado</td></tr>
+<tr><td><code>appsettings.Development.json</code></td><td>Desarrollo local sin Docker: destino <code>http://localhost:5101</code> y resolver DNS desactivado</td></tr>
+<tr><td><code>Properties/launchSettings.json</code></td><td>Puerto local del Gateway: <code>http://localhost:5000</code></td></tr>
+</tbody></table></div>
+<p>1.1.1 El servicio <code>Sample</code> también tiene ahora <code>Properties/launchSettings.json</code>, con el puerto local <code>http://localhost:5101</code>.</p>
+<h2 id="1-2-ruta"><a class="anchor" href="#1-2-ruta" aria-hidden="true">#</a>1.2 Ruta</h2>
+<div class="code-block"><span class="code-lang">json</span><pre><code class="language-json">&quot;Routes&quot;: {
+  &quot;sample&quot;: {
+    &quot;ClusterId&quot;: &quot;sample&quot;,
+    &quot;Match&quot;: { &quot;Path&quot;: &quot;/api/sample/{**catch-all}&quot; }
+  }
+}</code></pre></div>
+<p>1.2.1 Todo lo que empieza por <code>/api/sample/</code> se envía al clúster <code>sample</code>. La ruta y la consulta llegan sin cambios al servicio (por ejemplo, <code>/api/sample/items?x=1</code>).</p>
+<p>1.2.2 Una ruta que no coincide con ninguna regla devuelve 404 desde el Gateway.</p>
+<h2 id="1-3-cluster"><a class="anchor" href="#1-3-cluster" aria-hidden="true">#</a>1.3 Clúster</h2>
+<div class="table-wrap"><table><thead><tr><th>Opción</th><th>Valor</th><th>Efecto</th></tr></thead><tbody>
+<tr><td><code>LoadBalancingPolicy</code></td><td><code>RoundRobin</code></td><td>Reparte las peticiones en turno entre los destinos sanos</td></tr>
+<tr><td><code>HealthCheck.AvailableDestinationsPolicy</code></td><td><code>HealthyAndUnknown</code></td><td>Solo usa destinos sanos o aún sin sondear. Si no queda ninguno, responde 503. Se cambió desde el valor por defecto <code>HealthyOrPanic</code> (ver <a href="index.html">README</a>, 1.7.1)</td></tr>
+<tr><td><code>HealthCheck.Active.Path</code></td><td><code>/health/ready</code></td><td>Sondea cada destino en esa ruta</td></tr>
+<tr><td><code>HealthCheck.Active.Interval</code></td><td>10 s</td><td>Frecuencia del sondeo</td></tr>
+<tr><td><code>HealthCheck.Active.Timeout</code></td><td>5 s</td><td>Tiempo máximo de cada sondeo</td></tr>
+<tr><td><code>HealthCheck.Active.Policy</code></td><td><code>ConsecutiveFailures</code></td><td>Marca el destino como no sano tras varios fallos seguidos</td></tr>
+<tr><td><code>ConsecutiveFailuresHealthPolicy.Threshold</code></td><td>2</td><td>Número de fallos seguidos (en <code>Metadata</code>)</td></tr>
+<tr><td><code>HealthCheck.Passive.Policy</code></td><td><code>TransportFailureRate</code></td><td>Además retira un destino si fallan las conexiones de las peticiones reales</td></tr>
+<tr><td><code>HealthCheck.Passive.ReactivationPeriod</code></td><td>30 s</td><td>Tiempo antes de volver a probar un destino retirado de forma pasiva</td></tr>
+<tr><td><code>HttpRequest.ActivityTimeout</code></td><td>30 s</td><td>Tiempo máximo sin actividad en una petición reenviada</td></tr>
+</tbody></table></div>
+<p>1.3.1 Con la configuración actual, un destino caído se retira del reparto en unos 20 segundos (2 sondeos de 10 s). Cuando vuelve a responder, el siguiente sondeo correcto lo reincorpora.</p>
+<h2 id="1-4-resolver-dns"><a class="anchor" href="#1-4-resolver-dns" aria-hidden="true">#</a>1.4 Resolver DNS</h2>
+<p>1.4.1 En Docker Compose, varias réplicas de un servicio comparten un nombre (por ejemplo, <code>sample</code>) y el DNS interno de Docker devuelve una IP por réplica.</p>
+<p>1.4.2 Sin ayuda, YARP vería un solo destino (<code>http://sample:8080</code>), y el reparto quedaría en manos de la conexión HTTP, que tiende a reutilizar la misma IP. Además, un solo destino no permite retirar una réplica concreta.</p>
+<p>1.4.3 Por eso se activa <code>AddDnsDestinationResolver</code> de YARP. Convierte cada nombre de host en un destino por IP, de modo que RoundRobin y los health checks actúan por instancia. Ver la <a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/yarp/destination-resolvers?view=aspnetcore-9.0" target="_blank" rel="noopener noreferrer">documentación oficial de destination resolvers</a>.</p>
+<div class="table-wrap"><table><thead><tr><th>Opción (<code>Gateway:</code>)</th><th>Valor</th><th>Efecto</th></tr></thead><tbody>
+<tr><td><code>UseDnsDestinationResolver</code></td><td><code>true</code> (Docker) o <code>false</code> (local)</td><td>Activa el resolver</td></tr>
+<tr><td><code>DnsRefreshSeconds</code></td><td>30</td><td>Cada cuánto se vuelve a resolver el nombre. Se bajó de los 5 minutos por defecto para detectar antes las réplicas nuevas</td></tr>
+</tbody></table></div>
+<p>1.4.4 El resolver se limita a IPv4 (<code>AddressFamily.InterNetwork</code>), que es lo que usa la red de Docker por defecto.</p>
+<h2 id="1-5-como-agregar-un-servicio-nuevo"><a class="anchor" href="#1-5-como-agregar-un-servicio-nuevo" aria-hidden="true">#</a>1.5 Cómo agregar un servicio nuevo</h2>
+<p>1.5.1 Agregar una ruta y un clúster en <code>appsettings.json</code>, copiando los de <code>sample</code> y cambiando el prefijo de la ruta y la dirección del destino.</p>
+<p>1.5.2 Agregar el destino local en <code>appsettings.Development.json</code>, con un puerto libre.</p>
+<p>1.5.3 Todos los servicios deben exponer <code>/health/ready</code>, porque el clúster lo sondea.</p>
+<h2 id="1-6-configuracion-por-variables-de-entorno"><a class="anchor" href="#1-6-configuracion-por-variables-de-entorno" aria-hidden="true">#</a>1.6 Configuración por variables de entorno</h2>
+<p>1.6.1 Cualquier valor se puede sustituir con variables de entorno, usando <code>__</code> como separador. Por ejemplo:</p>
+<div class="code-block"><span class="code-lang">text</span><pre><code class="language-text">ReverseProxy__Clusters__sample__Destinations__sample__Address=http://sample:8080
+Gateway__UseDnsDestinationResolver=true</code></pre></div>
+<p>1.6.2 Esto se usará en el <code>docker-compose.yml</code> del grupo 5.</p>
+
+    </article>
+    <footer class="footer">Generado el 2 de diciembre de 2026 desde <code>docs/04-api-gateway/configuracion.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-archivos">1.1 Archivos</a></li><li><a href="#1-2-ruta">1.2 Ruta</a></li><li><a href="#1-3-cluster">1.3 Clúster</a></li><li><a href="#1-4-resolver-dns">1.4 Resolver DNS</a></li><li><a href="#1-5-como-agregar-un-servicio-nuevo">1.5 Cómo agregar un servicio nuevo</a></li><li><a href="#1-6-configuracion-por-variables-de-entorno">1.6 Configuración por variables de entorno</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

@@ -66,12 +66,12 @@
   - [x] 3.5 Crear `Sales.Sample.Api` con los endpoints `POST /api/sample/items` y `GET /api/sample/items`, el registro de dependencias y el uso de los componentes de `BuildingBlocks.Web`.
     - Requisitos: 1.4.3.6, 1.4.8.2. Diseño: 1.4.4.
 
-- [ ] 4. API Gateway
-  - [ ] 4.1 Crear `Sales.Gateway` con YARP, la ruta `/api/sample/**` y el clúster `sample` con política RoundRobin.
+- [x] 4. API Gateway
+  - [x] 4.1 Crear `Sales.Gateway` con YARP, la ruta `/api/sample/**` y el clúster `sample` con política RoundRobin.
     - Requisitos: 1.4.2.1, 1.4.2.2. Diseño: 1.6.1 a 1.6.3.
-  - [ ] 4.2 Configurar health checks activos hacia `/health/ready` de cada instancia.
+  - [x] 4.2 Configurar health checks activos hacia `/health/ready` de cada instancia.
     - Requisitos: 1.4.2.3. Diseño: 1.6.4.
-  - [ ] 4.3 Generar y propagar `X-Correlation-Id`, y reenviar `X-Tenant-Id`.
+  - [x] 4.3 Generar y propagar `X-Correlation-Id`, y reenviar `X-Tenant-Id`.
     - Requisitos: 1.4.2.4. Diseño: 1.6.5, 1.6.6.
 
 - [ ] 5. Infraestructura y contenedores

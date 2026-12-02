@@ -23,6 +23,8 @@
 | 13 | Integraciones externas | Fuera de los primeros Specs | Dependen del país y del proveedor, aún sin definir | Definirlas ahora |
 | 14 | Idioma y numeración | Documentos en español con numeración jerárquica | Preferencia del usuario | Sin numeración |
 | 15 | Documentación | `.md` y `.html` con diseño, por grupo | Preferencia del usuario | Solo `.md` |
+| 16 | Balanceo entre réplicas en Docker | Resolver DNS de YARP: un destino por IP | Sin él, YARP ve un solo destino y no puede repartir ni retirar réplicas concretas | Listar cada réplica a mano |
+| 17 | Gateway sin destinos sanos | `HealthyAndUnknown`: responde 503 | Cumple el criterio 1.4.2.3 (no enviar tráfico a instancias que fallan) | `HealthyOrPanic` (valor por defecto de YARP), que reintenta con todas |
 
 ## 1.3 Decisión con riesgo conocido: .NET 9
 

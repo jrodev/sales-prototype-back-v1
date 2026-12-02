@@ -10,11 +10,13 @@
 
 1.1.4 No se agregan pruebas automáticas ni funcionalidades que no estén en el Spec vigente, salvo que un requisito las exija.
 
+1.1.5 El usuario trabaja en dos laptops (una con Docker Desktop y otra con VirtualBox). El contexto del chat no se comparte entre ellas. Las decisiones deben quedar escritas en `.kiro/specs/` y en este archivo.
+
 1.1.6 Documentación continua: al terminar cada grupo de tareas se crea o actualiza su carpeta en `docs/` (por ejemplo, `docs/03-servicio-sample/`) con archivos `.md` numerados que detallan qué se hizo, por qué, cómo se verificó y qué falta verificar. Luego se genera el HTML con diseño ejecutando `npm.cmd run build` en `tools/docs` y se actualiza la tabla de `docs/README.md`. No se editan los `.html` a mano.
 
 1.1.7 Al informar el resultado de un grupo se distingue lo que solo compila de lo que se probó en ejecución.
 
-1.1.5 El usuario trabaja en dos laptops (una con Docker Desktop y otra con VirtualBox). El contexto del chat no se comparte entre ellas. Las decisiones deben quedar escritas en `.kiro/specs/` y en este archivo.
+1.1.8 En esta laptop, la terminal tarda en devolver la salida y la política de ejecución bloquea los `.ps1` (usar `npm.cmd`, no `npm`). Conviene escribir los resultados largos en un archivo temporal, leerlo y borrarlo. Para servidores de prueba en segundo plano, usar `Start-Job` y `Stop-Job`: cerrar la terminal no siempre detiene el proceso.
 
 ## 1.2 Descripción
 
@@ -72,12 +74,14 @@
 
 1.6.2 `design.md` del Spec 0: aprobado.
 
-1.6.3 `tasks.md` del Spec 0: aprobado. Grupos 1, 2 y 3 completados y documentados en `docs/`. Todo compila sin advertencias y la migración `InitialCreate` de `Sample` se generó, pero nada se ha ejecutado contra las bases de datos ni el broker. Siguiente: grupo 4 (API Gateway con YARP).
+1.6.3 `tasks.md` del Spec 0: aprobado. Grupos 1 a 4 completados y documentados en `docs/`. Los grupos 1 a 3 solo compilan: nada se ha ejecutado contra las bases de datos ni el broker. El grupo 4 (Gateway) se probó en ejecución con un servidor de eco en lugar de `Sample`. Siguiente: grupo 5 (Dockerfiles, Docker Compose y scripts).
 
-1.6.6 Herramienta local `dotnet-ef` 9.0.23 en `.config/dotnet-tools.json`. En otra laptop: `dotnet tool restore`. Migraciones: `dotnet tool run dotnet-ef migrations add <Nombre> --project <Infrastructure> --startup-project <Api> --context <DbContext> --output-dir Persistence/Migrations`.
-
-1.6.4 Versiones fijadas por licencia y compatibilidad con .NET 9 (ver `Directory.Packages.props`): MediatR 12.5.0, MassTransit 8.5.12, EF Core 9.0.23, OpenTelemetry 1.18.0 (las versiones 1.19 o superiores exigen paquetes Microsoft.Extensions 11). No subirlas sin revisar licencia y compatibilidad.
+1.6.4 Versiones fijadas por licencia y compatibilidad con .NET 9 (ver `Directory.Packages.props`): MediatR 12.5.0, MassTransit 8.5.12, EF Core 9.0.23, OpenTelemetry 1.18.0 (las versiones 1.19 o superiores exigen paquetes Microsoft.Extensions 11), YARP 2.3.0. No subirlas sin revisar licencia y compatibilidad.
 
 1.6.5 Rama de trabajo actual: `feature/specs-sterings-kiro`. Remoto: GitHub `jrodev/sales-prototype-back-v1`.
 
-1.6.4 Actualizar esta sección al cambiar el estado de un Spec.
+1.6.6 Herramienta local `dotnet-ef` 9.0.23 en `.config/dotnet-tools.json`. En otra laptop: `dotnet tool restore`. Migraciones: `dotnet tool run dotnet-ef migrations add <Nombre> --project <Infrastructure> --startup-project <Api> --context <DbContext> --output-dir Persistence/Migrations`.
+
+1.6.7 Puertos locales sin Docker: Gateway 5000, `Sample` 5101. En contenedor, todos escuchan en 8080. El Gateway usa el resolver DNS de YARP en Docker y la política `HealthyAndUnknown` (503 si no hay destinos sanos).
+
+1.6.8 Actualizar esta sección al cambiar el estado de un Spec.

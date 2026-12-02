@@ -16,7 +16,7 @@
 | [01-repositorio-base](01-repositorio-base/README.md) | Solución .NET, configuración central y estructura de carpetas | Completado |
 | [02-building-blocks](02-building-blocks/README.md) | Componentes técnicos compartidos por los microservicios | Completado (compila; sin pruebas de ejecución) |
 | [03-servicio-sample](03-servicio-sample/README.md) | Servicio plantilla con el flujo CQRS completo | Completado (compila y genera la migración; sin ejecutar) |
-| 04-api-gateway | Gateway con YARP y balanceo de carga | Pendiente |
+| [04-api-gateway](04-api-gateway/README.md) | Gateway con YARP y balanceo de carga | Completado (probado en ejecución con un servidor de eco; el balanceo entre réplicas queda para el grupo 10) |
 | 05-infraestructura-contenedores | Dockerfiles, Docker Compose y scripts de despliegue | Pendiente |
 | 06-punto-de-control-local | Verificación del flujo completo en la laptop con Docker Desktop | Pendiente |
 | 07-pruebas | Pruebas de arquitectura, aislamiento de tenant y flujo CQRS | Pendiente |
