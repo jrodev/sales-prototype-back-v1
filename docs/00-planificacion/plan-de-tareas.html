@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan de tareas del Spec 0 · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="index.html">Resumen</a></li><li><a href="decisiones.html">Registro de decisiones</a></li><li><a class="active" href="plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-plan-de-tareas-del-spec-0"><a class="anchor" href="#1-plan-de-tareas-del-spec-0" aria-hidden="true">#</a>1. Plan de tareas del Spec 0</h1>
+<h2 id="1-1-fuente"><a class="anchor" href="#1-1-fuente" aria-hidden="true">#</a>1.1 Fuente</h2>
+<p>1.1.1 La lista completa, con los requisitos y las secciones del diseño de cada tarea, está en <code>.kiro/specs/00-fundacion-arquitectura/tasks.md</code>. Este documento resume el estado.</p>
+<h2 id="1-2-grupos-de-tareas"><a class="anchor" href="#1-2-grupos-de-tareas" aria-hidden="true">#</a>1.2 Grupos de tareas</h2>
+<div class="table-wrap"><table><thead><tr><th>Grupo</th><th>Contenido</th><th>Estado</th><th>Documentación</th></tr></thead><tbody>
+<tr><td>1</td><td>Repositorio y solución base</td><td>Completado</td><td><a href="../01-repositorio-base/index.html">01-repositorio-base</a></td></tr>
+<tr><td>2</td><td>Componentes compartidos (BuildingBlocks)</td><td>Completado (sin pruebas de ejecución)</td><td><a href="../02-building-blocks/index.html">02-building-blocks</a></td></tr>
+<tr><td>3</td><td>Servicio plantilla <code>Sample</code></td><td>Pendiente</td><td></td></tr>
+<tr><td>4</td><td>API Gateway (YARP)</td><td>Pendiente</td><td></td></tr>
+<tr><td>5</td><td>Infraestructura y contenedores</td><td>Pendiente</td><td></td></tr>
+<tr><td>6</td><td>Punto de control: ejecución local</td><td>Pendiente</td><td></td></tr>
+<tr><td>7</td><td>Pruebas exigidas por los requisitos</td><td>Pendiente</td><td></td></tr>
+<tr><td>8</td><td>Integración continua</td><td>Pendiente</td><td></td></tr>
+<tr><td>9</td><td>Documentación y despliegue de pruebas</td><td>Pendiente</td><td></td></tr>
+<tr><td>10</td><td>Punto de control final</td><td>Pendiente</td><td></td></tr>
+</tbody></table></div>
+<h2 id="1-3-orden-y-dependencias"><a class="anchor" href="#1-3-orden-y-dependencias" aria-hidden="true">#</a>1.3 Orden y dependencias</h2>
+<pre class="mermaid">flowchart LR
+    G1[1 Repositorio base] --&gt; G2[2 BuildingBlocks]
+    G2 --&gt; G3[3 Servicio Sample]
+    G3 --&gt; G4[4 API Gateway]
+    G3 --&gt; G5[5 Contenedores]
+    G4 --&gt; G5
+    G5 --&gt; G6[6 Control local]
+    G6 --&gt; G7[7 Pruebas]
+    G7 --&gt; G8[8 CI]
+    G8 --&gt; G9[9 Documentación y VM]
+    G9 --&gt; G10[10 Control final]</pre>
+<h2 id="1-4-puntos-de-control"><a class="anchor" href="#1-4-puntos-de-control" aria-hidden="true">#</a>1.4 Puntos de control</h2>
+<p>1.4.1 <strong>Grupo 6:</strong> el flujo completo se verifica a mano en la laptop con Docker Desktop. Si hay dudas o fallos, se consulta al usuario antes de seguir.</p>
+<p>1.4.2 <strong>Grupo 10:</strong> despliegue del perfil <code>full</code> en la VM Ubuntu y comprobación del balanceo entre dos réplicas. También se confirma que el CI de GitHub pasa en verde.</p>
+<h2 id="1-5-regla-de-trabajo"><a class="anchor" href="#1-5-regla-de-trabajo" aria-hidden="true">#</a>1.5 Regla de trabajo</h2>
+<p>1.5.1 Se ejecuta un grupo a la vez. Al terminar se revisa con el usuario, se marca en <code>tasks.md</code>, se actualiza la sección 1.6 del steering y se documenta en <code>docs/</code>.</p>
+
+    </article>
+    <footer class="footer">Generado el 1 de diciembre de 2026 desde <code>docs/00-planificacion/plan-de-tareas.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-fuente">1.1 Fuente</a></li><li><a href="#1-2-grupos-de-tareas">1.2 Grupos de tareas</a></li><li><a href="#1-3-orden-y-dependencias">1.3 Orden y dependencias</a></li><li><a href="#1-4-puntos-de-control">1.4 Puntos de control</a></li><li><a href="#1-5-regla-de-trabajo">1.5 Regla de trabajo</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

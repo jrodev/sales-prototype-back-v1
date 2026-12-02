@@ -55,3 +55,15 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# --- Proyecto Sales ---
+# Frontends (Angular y React)
+node_modules/
+/web/**/dist/
+/web/**/.angular/
+# Variables de entorno reales (se versiona solo .env.example)
+.env
+.env.*
+!.env.example
+# Datos locales de contenedores
+/infra/data/

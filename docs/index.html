@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentación técnica de Sales Platform · Sales Platform</title>
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a class="active" href="index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="00-planificacion/index.html">Resumen</a></li><li><a href="00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="01-repositorio-base/index.html">Resumen</a></li><li><a href="01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="02-building-blocks/index.html">Resumen</a></li><li><a href="02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-documentacion-tecnica-de-sales-platform"><a class="anchor" href="#1-documentacion-tecnica-de-sales-platform" aria-hidden="true">#</a>1. Documentación técnica de Sales Platform</h1>
+<h2 id="1-1-proposito"><a class="anchor" href="#1-1-proposito" aria-hidden="true">#</a>1.1 Propósito</h2>
+<p>1.1.1 Esta carpeta documenta, paso a paso, lo que se construye en la plataforma de ventas de productos y servicios (B2B y B2C, multi-tenant). Cada grupo de tareas del Spec 0 tiene su propia subcarpeta con el detalle de lo que se hizo, por qué, y cómo se verificó.</p>
+<p>1.1.2 Cada documento existe en dos formatos que se mantienen juntos: un archivo <code>.md</code> (fuente, versionado y editable) y un archivo <code>.html</code> con diseño (generado a partir del <code>.md</code>).</p>
+<h2 id="1-2-organizacion"><a class="anchor" href="#1-2-organizacion" aria-hidden="true">#</a>1.2 Organización</h2>
+<p>1.2.1 Cada subcarpeta corresponde a un grupo de tareas de <code>.kiro/specs/00-fundacion-arquitectura/tasks.md</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Carpeta</th><th>Contenido</th><th>Estado</th></tr></thead><tbody>
+<tr><td><a href="00-planificacion/index.html">00-planificacion</a></td><td>Requisitos, diseño, plan de tareas y decisiones tomadas</td><td>Completado</td></tr>
+<tr><td><a href="01-repositorio-base/index.html">01-repositorio-base</a></td><td>Solución .NET, configuración central y estructura de carpetas</td><td>Completado</td></tr>
+<tr><td><a href="02-building-blocks/index.html">02-building-blocks</a></td><td>Componentes técnicos compartidos por los microservicios</td><td>Completado (compila; sin pruebas de ejecución)</td></tr>
+<tr><td>03-servicio-sample</td><td>Servicio plantilla con el flujo CQRS completo</td><td>Pendiente</td></tr>
+<tr><td>04-api-gateway</td><td>Gateway con YARP y balanceo de carga</td><td>Pendiente</td></tr>
+<tr><td>05-infraestructura-contenedores</td><td>Dockerfiles, Docker Compose y scripts de despliegue</td><td>Pendiente</td></tr>
+<tr><td>06-punto-de-control-local</td><td>Verificación del flujo completo en la laptop con Docker Desktop</td><td>Pendiente</td></tr>
+<tr><td>07-pruebas</td><td>Pruebas de arquitectura, aislamiento de tenant y flujo CQRS</td><td>Pendiente</td></tr>
+<tr><td>08-integracion-continua</td><td>Pipeline de GitHub Actions</td><td>Pendiente</td></tr>
+<tr><td>09-documentacion-despliegue</td><td>README raíz y guía de despliegue en la VM Ubuntu</td><td>Pendiente</td></tr>
+<tr><td>10-punto-de-control-final</td><td>Despliegue en la VM y CI en verde</td><td>Pendiente</td></tr>
+</tbody></table></div>
+<p>1.2.2 Las carpetas pendientes se crean cuando se ejecuta su grupo.</p>
+<h2 id="1-3-convencion-de-numeracion"><a class="anchor" href="#1-3-convencion-de-numeracion" aria-hidden="true">#</a>1.3 Convención de numeración</h2>
+<p>1.3.1 Todo título, subtítulo, párrafo y subpárrafo lleva un número jerárquico (por ejemplo, 2.3.1), para poder referenciarlo en comentarios, revisiones y tareas.</p>
+<p>1.3.2 La numeración reinicia en cada archivo. Para referirse a un punto de otro archivo se cita el archivo y el número, por ejemplo: &quot;<code>02-building-blocks/application.md</code>, 2.3.1&quot;.</p>
+<h2 id="1-4-como-generar-el-html"><a class="anchor" href="#1-4-como-generar-el-html" aria-hidden="true">#</a>1.4 Cómo generar el HTML</h2>
+<p>1.4.1 Requisito: Node.js instalado. El generador está en <code>tools/docs/</code> y usa solo la librería <code>marked</code>.</p>
+<p>1.4.2 Primera vez, desde <code>tools/docs</code>:</p>
+<div class="code-block"><span class="code-lang">powershell</span><pre><code class="language-powershell">npm.cmd install</code></pre></div>
+<p>1.4.3 Cada vez que se cambie algún <code>.md</code>:</p>
+<div class="code-block"><span class="code-lang">powershell</span><pre><code class="language-powershell">npm.cmd run build</code></pre></div>
+<p>1.4.4 En Linux o macOS se usa <code>npm install</code> y <code>npm run build</code>. En Windows se usa <code>npm.cmd</code> porque la política de ejecución de PowerShell puede bloquear <code>npm.ps1</code>.</p>
+<p>1.4.5 El comando recorre todos los <code>.md</code> de <code>docs/</code>, y genera un <code>.html</code> junto a cada uno. <code>README.md</code> se convierte en <code>index.html</code> de su carpeta, y los enlaces entre archivos <code>.md</code> se reescriben a <code>.html</code>.</p>
+<p>1.4.6 Los diagramas Mermaid se dibujan en el navegador y necesitan conexión a internet. Sin conexión se muestra el código del diagrama.</p>
+<h2 id="1-5-regla-de-documentacion-continua"><a class="anchor" href="#1-5-regla-de-documentacion-continua" aria-hidden="true">#</a>1.5 Regla de documentación continua</h2>
+<p>1.5.1 Al terminar cada grupo de tareas se crea o actualiza su subcarpeta con documentos <code>.md</code>, se genera el HTML y se actualiza la tabla de la sección 1.2.</p>
+<p>1.5.2 Esta regla también figura en <code>.kiro/steering/proyecto.md</code>, para que cualquier sesión de Kiro, en cualquier laptop, la aplique.</p>
+<h2 id="1-6-documentos-de-planificacion-fuera-de-esta-carpeta"><a class="anchor" href="#1-6-documentos-de-planificacion-fuera-de-esta-carpeta" aria-hidden="true">#</a>1.6 Documentos de planificación fuera de esta carpeta</h2>
+<p>1.6.1 Los documentos del Spec viven en <code>.kiro/specs/00-fundacion-arquitectura/</code>: <code>requirements.md</code>, <code>design.md</code> y <code>tasks.md</code>.</p>
+<p>1.6.2 El contexto del proyecto para Kiro está en <code>.kiro/steering/proyecto.md</code>.</p>
+
+    </article>
+    <footer class="footer">Generado el 1 de diciembre de 2026 desde <code>docs/README.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-proposito">1.1 Propósito</a></li><li><a href="#1-2-organizacion">1.2 Organización</a></li><li><a href="#1-3-convencion-de-numeracion">1.3 Convención de numeración</a></li><li><a href="#1-4-como-generar-el-html">1.4 Cómo generar el HTML</a></li><li><a href="#1-5-regla-de-documentacion-continua">1.5 Regla de documentación continua</a></li><li><a href="#1-6-documentos-de-planificacion-fuera-de-esta-carpeta">1.6 Documentos de planificación fuera de esta carpeta</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

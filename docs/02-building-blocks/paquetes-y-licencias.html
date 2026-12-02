@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paquetes NuGet y licencias · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="index.html">Resumen</a></li><li><a href="application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a class="active" href="paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-paquetes-nuget-y-licencias"><a class="anchor" href="#1-paquetes-nuget-y-licencias" aria-hidden="true">#</a>1. Paquetes NuGet y licencias</h1>
+<h2 id="1-1-donde-se-definen"><a class="anchor" href="#1-1-donde-se-definen" aria-hidden="true">#</a>1.1 Dónde se definen</h2>
+<p>1.1.1 Todas las versiones están en <code>Directory.Packages.props</code>, en la raíz. Los <code>.csproj</code> referencian los paquetes sin versión.</p>
+<h2 id="1-2-versiones-fijadas"><a class="anchor" href="#1-2-versiones-fijadas" aria-hidden="true">#</a>1.2 Versiones fijadas</h2>
+<div class="table-wrap"><table><thead><tr><th>Paquete</th><th>Versión</th><th>Uso</th></tr></thead><tbody>
+<tr><td>MediatR</td><td>12.5.0</td><td>Mediador de CQRS</td></tr>
+<tr><td>MassTransit, MassTransit.RabbitMQ, MassTransit.EntityFrameworkCore</td><td>8.5.12</td><td>Mensajería, outbox e inbox</td></tr>
+<tr><td>FluentValidation y su extensión de DI</td><td>12.2.0</td><td>Validación de comandos</td></tr>
+<tr><td>Microsoft.EntityFrameworkCore, .SqlServer, .Design</td><td>9.0.23</td><td>Acceso a SQL Server</td></tr>
+<tr><td>MongoDB.Driver</td><td>3.14.1</td><td>Modelos de lectura</td></tr>
+<tr><td>StackExchange.Redis</td><td>2.13.23</td><td>Caché</td></tr>
+<tr><td>Microsoft.Extensions.Configuration.Binder, DependencyInjection.Abstractions, Logging.Abstractions</td><td>9.0.23</td><td>Base de configuración, DI y logging</td></tr>
+<tr><td>Serilog.AspNetCore</td><td>9.0.0</td><td>Logs estructurados</td></tr>
+<tr><td>Serilog.Formatting.Compact</td><td>3.0.0</td><td>Formato JSON de los logs</td></tr>
+<tr><td>OpenTelemetry.* (Extensions.Hosting, Exporter.OpenTelemetryProtocol, Instrumentation.AspNetCore, .Http, .Runtime)</td><td>1.18.0</td><td>Trazas y métricas</td></tr>
+<tr><td>AspNetCore.HealthChecks.SqlServer, .MongoDb, .Redis</td><td>9.0.0</td><td>Health checks</td></tr>
+</tbody></table></div>
+<h2 id="1-3-licencias-de-mediatr-y-masstransit"><a class="anchor" href="#1-3-licencias-de-mediatr-y-masstransit" aria-hidden="true">#</a>1.3 Licencias de MediatR y MassTransit</h2>
+<p>1.3.1 <strong>MediatR.</strong> La versión 12.5.0 es la última con licencia Apache-2.0. Desde la 13.0.0 (julio de 2025) la licencia es RPL-1.5 o una licencia comercial de Lucky Penny Software. Fuentes: <a href="https://github.com/LuckyPennySoftware/MediatR/discussions/1105" target="_blank" rel="noopener noreferrer">anuncio del autor en GitHub</a> y <a href="https://marketplace.visualstudio.com/items?itemName=ReadyStack.nuget-commercial-license-gate" target="_blank" rel="noopener noreferrer">tabla de versiones y licencias</a>.</p>
+<p>1.3.2 <strong>MassTransit.</strong> La versión 8 sigue siendo de código abierto y la 9 pasa a un modelo comercial. Fuente: <a href="https://masstransit.io/introduction/v9-announcement" target="_blank" rel="noopener noreferrer">anuncio de MassTransit v9</a>.</p>
+<p>1.3.3 Mientras se use MediatR 12.5.0 y MassTransit 8.5.12, no hay costo de licencia. Las versiones 14 y 15 de MediatR y la 9.x de MassTransit aparecen publicadas en NuGet y no deben instalarse sin revisar su licencia.</p>
+<p>1.3.4 Según un <a href="https://milanjovanovic.tech/blog/mediatr-and-masstransit-going-commercial-what-this-means-for-you" target="_blank" rel="noopener noreferrer">análisis publicado por Milan Jovanović</a>, los parches de seguridad de MassTransit v8 estaban previstos hasta 2026. No se verificó con la fuente oficial. Hay que revisar qué ocurre después, y valorar entonces una alternativa o la licencia comercial. Es un riesgo a decidir antes de ir a producción.</p>
+<h2 id="1-4-licencias-no-verificadas-en-esta-sesion"><a class="anchor" href="#1-4-licencias-no-verificadas-en-esta-sesion" aria-hidden="true">#</a>1.4 Licencias no verificadas en esta sesión</h2>
+<p>1.4.1 No se comprobó la licencia vigente de FluentValidation, MongoDB.Driver, StackExchange.Redis, Serilog, OpenTelemetry ni AspNetCore.HealthChecks. Históricamente son de código abierto, pero antes de producción conviene revisar el aviso de licencia de cada una.</p>
+<h2 id="1-5-compatibilidad-con-net-9"><a class="anchor" href="#1-5-compatibilidad-con-net-9" aria-hidden="true">#</a>1.5 Compatibilidad con .NET 9</h2>
+<p>1.5.1 <strong>EF Core.</strong> La línea 9.0.x corresponde a .NET 9. Existen versiones 10 y 11, pero son para otras versiones de la plataforma.</p>
+<p>1.5.2 <strong>OpenTelemetry.</strong> Con OpenTelemetry 1.21.0, la restauración falló con el error NU1109: el paquete exige <code>Microsoft.Extensions.*</code> 11.0.0, y el proyecto usa 9.0.x. Se comprobó que las versiones 1.12.0 a 1.18.0 usan <code>Microsoft.Extensions.Hosting.Abstractions</code> 9.0.0 en el destino .NET 9, y se eligió 1.18.0. Las versiones 1.19 y 1.20 no se probaron.</p>
+<p>1.5.3 <strong>Serilog.AspNetCore.</strong> Se eligió la 9.0.0, que corresponde a .NET 9.</p>
+<p>1.5.4 <strong>Regla.</strong> Subir de versión un paquete exige revisar su licencia y su compatibilidad con .NET 9. La restauración con <code>CentralPackageTransitivePinningEnabled</code> falla ante cualquier conflicto, así que no pasará inadvertido.</p>
+<h2 id="1-6-revision-de-vulnerabilidades"><a class="anchor" href="#1-6-revision-de-vulnerabilidades" aria-hidden="true">#</a>1.6 Revisión de vulnerabilidades</h2>
+<p>1.6.1 Comando:</p>
+<div class="code-block"><span class="code-lang">powershell</span><pre><code class="language-powershell">dotnet list Sales.sln package --vulnerable --include-transitive</code></pre></div>
+<p>1.6.2 Resultado al terminar el grupo 2: ninguno de los cuatro proyectos tenía paquetes vulnerables.</p>
+<p>1.6.3 Conviene repetirlo con cada cambio de paquetes y de forma periódica. El pipeline de CI (grupo 8) puede incorporarlo.</p>
+
+    </article>
+    <footer class="footer">Generado el 1 de diciembre de 2026 desde <code>docs/02-building-blocks/paquetes-y-licencias.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-donde-se-definen">1.1 Dónde se definen</a></li><li><a href="#1-2-versiones-fijadas">1.2 Versiones fijadas</a></li><li><a href="#1-3-licencias-de-mediatr-y-masstransit">1.3 Licencias de MediatR y MassTransit</a></li><li><a href="#1-4-licencias-no-verificadas-en-esta-sesion">1.4 Licencias no verificadas en esta sesión</a></li><li><a href="#1-5-compatibilidad-con-net-9">1.5 Compatibilidad con .NET 9</a></li><li><a href="#1-6-revision-de-vulnerabilidades">1.6 Revisión de vulnerabilidades</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

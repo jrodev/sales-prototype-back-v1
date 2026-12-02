@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupo 0: planificación y especificación del Spec 0 · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a class="active" href="index.html">Resumen</a></li><li><a href="decisiones.html">Registro de decisiones</a></li><li><a href="plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-grupo-0-planificacion-y-especificacion-del-spec-0"><a class="anchor" href="#1-grupo-0-planificacion-y-especificacion-del-spec-0" aria-hidden="true">#</a>1. Grupo 0: planificación y especificación del Spec 0</h1>
+<h2 id="1-1-resumen"><a class="anchor" href="#1-1-resumen" aria-hidden="true">#</a>1.1 Resumen</h2>
+<p>1.1.1 Antes de escribir código se definió el Spec 0 (fundación y arquitectura inicial) en tres documentos: requisitos, diseño y tareas. Los tres se revisaron y aprobaron por el usuario antes de pasar al siguiente.</p>
+<p>1.1.2 Este grupo no tiene código. Su resultado es el acuerdo sobre qué construir, con qué tecnologías y en qué orden.</p>
+<h2 id="1-2-entregables"><a class="anchor" href="#1-2-entregables" aria-hidden="true">#</a>1.2 Entregables</h2>
+<div class="table-wrap"><table><thead><tr><th>Archivo</th><th>Contenido</th><th>Estado</th></tr></thead><tbody>
+<tr><td><code>.kiro/specs/00-fundacion-arquitectura/requirements.md</code></td><td>11 requisitos con criterios de aceptación numerados</td><td>Aprobado</td></tr>
+<tr><td><code>.kiro/specs/00-fundacion-arquitectura/design.md</code></td><td>Arquitectura, estructura del monorepo, flujos, multi-tenancy, despliegue y riesgos</td><td>Aprobado</td></tr>
+<tr><td><code>.kiro/specs/00-fundacion-arquitectura/tasks.md</code></td><td>10 grupos de tareas trazables a los requisitos y al diseño</td><td>Aprobado</td></tr>
+<tr><td><code>.kiro/steering/proyecto.md</code></td><td>Contexto del proyecto y preferencias, para persistirlos entre sesiones y laptops</td><td>Creado</td></tr>
+</tbody></table></div>
+<h2 id="1-3-alcance-del-proyecto"><a class="anchor" href="#1-3-alcance-del-proyecto" aria-hidden="true">#</a>1.3 Alcance del proyecto</h2>
+<p>1.3.1 Plataforma de ventas de productos y servicios, B2B y B2C, para varias empresas (multi-tenant).</p>
+<p>1.3.2 Solución completa:</p>
+<ul>
+<li>1.3.2.1 Backend con arquitectura de microservicios en .NET con C#.</li>
+<li>1.3.2.2 Portal público en Angular con renderizado en servidor (SSR), para SEO.</li>
+<li>1.3.2.3 Administración en React: roles, permisos, configuración, promociones y facturación.</li>
+<li>1.3.2.4 SQL Server, MongoDB, Redis, RabbitMQ, CQRS, réplicas y balanceo de carga.</li>
+</ul>
+<p>1.3.3 La entrega es incremental, al estilo Scrum, con un Spec por entregable usable. El plan completo es:</p>
+<div class="table-wrap"><table><thead><tr><th>Spec</th><th>Entregable</th></tr></thead><tbody>
+<tr><td>0</td><td>Fundación y arquitectura (en curso)</td></tr>
+<tr><td>1</td><td>Identidad y multi-tenant: usuarios, roles, permisos y JWT</td></tr>
+<tr><td>2</td><td>Catálogo de productos y servicios</td></tr>
+<tr><td>3</td><td>Portal Angular con SEO</td></tr>
+<tr><td>4</td><td>Administración React</td></tr>
+<tr><td>5</td><td>Pedidos y carrito</td></tr>
+<tr><td>6</td><td>Promociones</td></tr>
+<tr><td>7</td><td>Facturación y pagos</td></tr>
+<tr><td>8</td><td>Inventario y reportes</td></tr>
+</tbody></table></div>
+<h2 id="1-4-los-11-requisitos-del-spec-0"><a class="anchor" href="#1-4-los-11-requisitos-del-spec-0" aria-hidden="true">#</a>1.4 Los 11 requisitos del Spec 0</h2>
+<div class="table-wrap"><table><thead><tr><th>N.º</th><th>Requisito</th><th>Idea principal</th></tr></thead><tbody>
+<tr><td>1</td><td>Estructura de la solución</td><td>Clean Architecture, un proyecto por capa, versión de .NET centralizada</td></tr>
+<tr><td>2</td><td>API Gateway y balanceo</td><td>Un único punto de entrada, reparto entre instancias y retirada de las que fallan</td></tr>
+<tr><td>3</td><td>CQRS</td><td>Comandos a SQL Server, consultas a MongoDB, eventos entre ambos</td></tr>
+<tr><td>4</td><td>Persistencia</td><td>EF Core con migraciones, MongoDB, lecturas redirigibles a una réplica</td></tr>
+<tr><td>5</td><td>Caché con Redis</td><td>Abstracción de caché con claves que incluyen el tenant</td></tr>
+<tr><td>6</td><td>Mensajería asíncrona</td><td>Reintentos, cola de errores, consumidores idempotentes</td></tr>
+<tr><td>7</td><td>Multi-tenancy base</td><td>Aislamiento por <code>TenantId</code> en SQL, MongoDB, Redis y eventos</td></tr>
+<tr><td>8</td><td>Observabilidad y errores</td><td>Logs estructurados, health checks, ProblemDetails, OpenTelemetry</td></tr>
+<tr><td>9</td><td>Entorno local reproducible</td><td>Docker Compose, secretos fuera del código</td></tr>
+<tr><td>10</td><td>Integración continua</td><td>GitHub Actions</td></tr>
+<tr><td>11</td><td>Despliegue de pruebas en Linux</td><td>VM Ubuntu 22.04 con Docker, perfiles de Compose, límites de memoria</td></tr>
+</tbody></table></div>
+<h2 id="1-5-como-se-trabajo"><a class="anchor" href="#1-5-como-se-trabajo" aria-hidden="true">#</a>1.5 Cómo se trabajó</h2>
+<p>1.5.1 Se partió de una conversación para fijar alcance, tecnologías y decisiones. Las decisiones están en <a href="decisiones.html">decisiones.md</a>.</p>
+<p>1.5.2 Los requisitos se escribieron primero, luego el diseño y por último las tareas. Cada documento se aprobó antes de pasar al siguiente.</p>
+<p>1.5.3 Se aplicó numeración jerárquica a todos los documentos, por pedido del usuario, para poder referenciar cualquier título o párrafo.</p>
+<p>1.5.4 Se creó el archivo de steering para que el contexto sobreviva a una sesión nueva o a un cambio de laptop, ya que el historial del chat no se comparte entre equipos.</p>
+<h2 id="1-6-documentos-de-este-grupo"><a class="anchor" href="#1-6-documentos-de-este-grupo" aria-hidden="true">#</a>1.6 Documentos de este grupo</h2>
+<p>1.6.1 <a href="decisiones.html">Decisiones tomadas</a>: qué se decidió, por qué y qué alternativa se descartó.</p>
+<p>1.6.2 <a href="plan-de-tareas.html">Plan de tareas del Spec 0</a>: los 10 grupos y su estado.</p>
+
+    </article>
+    <footer class="footer">Generado el 1 de diciembre de 2026 desde <code>docs/00-planificacion/README.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-resumen">1.1 Resumen</a></li><li><a href="#1-2-entregables">1.2 Entregables</a></li><li><a href="#1-3-alcance-del-proyecto">1.3 Alcance del proyecto</a></li><li><a href="#1-4-los-11-requisitos-del-spec-0">1.4 Los 11 requisitos del Spec 0</a></li><li><a href="#1-5-como-se-trabajo">1.5 Cómo se trabajó</a></li><li><a href="#1-6-documentos-de-este-grupo">1.6 Documentos de este grupo</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

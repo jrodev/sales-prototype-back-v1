@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto Sales.BuildingBlocks.Domain · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="index.html">Resumen</a></li><li><a href="application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a class="active" href="domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-proyecto-sales-buildingblocks-domain"><a class="anchor" href="#1-proyecto-sales-buildingblocks-domain" aria-hidden="true">#</a>1. Proyecto <code>Sales.BuildingBlocks.Domain</code></h1>
+<h2 id="1-1-proposito"><a class="anchor" href="#1-1-proposito" aria-hidden="true">#</a>1.1 Propósito</h2>
+<p>1.1.1 Contiene las clases base que usarán los dominios de todos los microservicios. No tiene lógica de negocio ni paquetes externos.</p>
+<p>1.1.2 Ubicación: <code>src/BuildingBlocks/Sales.BuildingBlocks.Domain/</code>.</p>
+<h2 id="1-2-tipos"><a class="anchor" href="#1-2-tipos" aria-hidden="true">#</a>1.2 Tipos</h2>
+<div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Archivo</th><th>Descripción</th></tr></thead><tbody>
+<tr><td><code>Entity</code></td><td><code>Entity.cs</code></td><td>Entidad con identificador y regla de igualdad</td></tr>
+<tr><td><code>AggregateRoot</code></td><td><code>AggregateRoot.cs</code></td><td>Raíz de agregado que acumula eventos de dominio</td></tr>
+<tr><td><code>IDomainEvent</code> y <code>DomainEvent</code></td><td><code>IDomainEvent.cs</code></td><td>Contrato y base de los eventos de dominio</td></tr>
+<tr><td><code>ITenantEntity</code></td><td><code>ITenantEntity.cs</code></td><td>Marca las entidades que pertenecen a un tenant</td></tr>
+<tr><td><code>TenantAggregateRoot</code></td><td><code>ITenantEntity.cs</code></td><td>Raíz de agregado que ya incluye <code>TenantId</code></td></tr>
+</tbody></table></div>
+<h2 id="1-3-entity"><a class="anchor" href="#1-3-entity" aria-hidden="true">#</a>1.3 <code>Entity</code></h2>
+<p>1.3.1 Propiedad <code>Id</code> de tipo <code>Guid</code>, generada al crear el objeto, con <code>protected set</code> para que solo la entidad (o EF Core) la asigne.</p>
+<p>1.3.2 Dos entidades son iguales si tienen el mismo tipo y el mismo <code>Id</code>. <code>GetHashCode</code> sigue la misma regla.</p>
+<h2 id="1-4-aggregateroot"><a class="anchor" href="#1-4-aggregateroot" aria-hidden="true">#</a>1.4 <code>AggregateRoot</code></h2>
+<p>1.4.1 Hereda de <code>Entity</code> y guarda una lista de eventos de dominio.</p>
+<p>1.4.2 <code>Raise(evento)</code> (protegido) registra un evento. <code>DomainEvents</code> los expone en solo lectura. <code>ClearDomainEvents()</code> los limpia después de procesarlos.</p>
+<h2 id="1-5-eventos-de-dominio"><a class="anchor" href="#1-5-eventos-de-dominio" aria-hidden="true">#</a>1.5 Eventos de dominio</h2>
+<p>1.5.1 <code>IDomainEvent</code> exige <code>EventId</code> y <code>OccurredOn</code>.</p>
+<p>1.5.2 <code>DomainEvent</code> es un <code>record</code> abstracto que asigna ambos valores al crearse: un <code>Guid</code> nuevo y la fecha y hora UTC.</p>
+<p>1.5.3 El dominio no depende de MediatR. Quien procese los eventos de dominio lo decide la capa de aplicación.</p>
+<h2 id="1-6-multi-tenancy-en-el-dominio"><a class="anchor" href="#1-6-multi-tenancy-en-el-dominio" aria-hidden="true">#</a>1.6 Multi-tenancy en el dominio</h2>
+<p>1.6.1 <code>ITenantEntity</code> declara <code>Guid TenantId { get; set; }</code>. El <code>set</code> es público a propósito: <code>TenantDbContext</code> necesita asignarlo al guardar una entidad nueva.</p>
+<p>1.6.2 Toda entidad que implemente <code>ITenantEntity</code> recibe de forma automática, en la capa de infraestructura:</p>
+<ul>
+<li>1.6.2.1 Un filtro global por <code>TenantId</code>.</li>
+<li>1.6.2.2 La asignación del tenant al crearla.</li>
+<li>1.6.2.3 El rechazo de cualquier intento de cambiar su tenant.</li>
+</ul>
+<p>1.6.3 <code>TenantAggregateRoot</code> combina <code>AggregateRoot</code> e <code>ITenantEntity</code>. Es la clase base recomendada para las raíces de agregado de un servicio.</p>
+<h2 id="1-7-ejemplo-de-uso-previsto"><a class="anchor" href="#1-7-ejemplo-de-uso-previsto" aria-hidden="true">#</a>1.7 Ejemplo de uso previsto</h2>
+<p>1.7.1 Así se definiría la entidad de la plantilla del grupo 3:</p>
+<div class="code-block"><span class="code-lang">csharp</span><pre><code class="language-csharp">public sealed class SampleItem : TenantAggregateRoot
+{
+    public string Name { get; private set; } = string.Empty;
+    public decimal Price { get; private set; }
+
+    public static SampleItem Create(string name, decimal price) =&gt;
+        new() { Name = name, Price = price };
+}</code></pre></div>
+
+    </article>
+    <footer class="footer">Generado el 1 de diciembre de 2026 desde <code>docs/02-building-blocks/domain.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-proposito">1.1 Propósito</a></li><li><a href="#1-2-tipos">1.2 Tipos</a></li><li><a href="#1-3-entity">1.3 `Entity`</a></li><li><a href="#1-4-aggregateroot">1.4 `AggregateRoot`</a></li><li><a href="#1-5-eventos-de-dominio">1.5 Eventos de dominio</a></li><li><a href="#1-6-multi-tenancy-en-el-dominio">1.6 Multi-tenancy en el dominio</a></li><li><a href="#1-7-ejemplo-de-uso-previsto">1.7 Ejemplo de uso previsto</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

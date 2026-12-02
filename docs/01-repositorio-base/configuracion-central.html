@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuración central de la solución · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="index.html">Resumen</a></li><li><a class="active" href="configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-configuracion-central-de-la-solucion"><a class="anchor" href="#1-configuracion-central-de-la-solucion" aria-hidden="true">#</a>1. Configuración central de la solución</h1>
+<h2 id="1-1-idea-general"><a class="anchor" href="#1-1-idea-general" aria-hidden="true">#</a>1.1 Idea general</h2>
+<p>1.1.1 La configuración que es igual para todos los proyectos vive una sola vez en la raíz. Así, un proyecto nuevo es un <code>.csproj</code> casi vacío, y los cambios globales (como migrar de versión de .NET) se hacen en un único lugar.</p>
+<h2 id="1-2-directory-build-props"><a class="anchor" href="#1-2-directory-build-props" aria-hidden="true">#</a>1.2 <code>Directory.Build.props</code></h2>
+<p>1.2.1 MSBuild lo lee automáticamente para todos los proyectos que estén debajo de él.</p>
+<div class="code-block"><span class="code-lang">xml</span><pre><code class="language-xml">&lt;Project&gt;
+  &lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;net9.0&lt;/TargetFramework&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;
+    &lt;AnalysisLevel&gt;latest&lt;/AnalysisLevel&gt;
+    &lt;EnforceCodeStyleInBuild&gt;false&lt;/EnforceCodeStyleInBuild&gt;
+    &lt;GenerateDocumentationFile&gt;false&lt;/GenerateDocumentationFile&gt;
+    &lt;RootNamespace&gt;$(MSBuildProjectName)&lt;/RootNamespace&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;</code></pre></div>
+<p>1.2.2 Qué hace cada propiedad:</p>
+<div class="table-wrap"><table><thead><tr><th>Propiedad</th><th>Efecto</th></tr></thead><tbody>
+<tr><td><code>TargetFramework</code></td><td>Versión de .NET de todos los proyectos (<code>net9.0</code>)</td></tr>
+<tr><td><code>Nullable</code></td><td>Activa el análisis de referencias nulas</td></tr>
+<tr><td><code>ImplicitUsings</code></td><td>Incluye automáticamente los <code>using</code> comunes</td></tr>
+<tr><td><code>TreatWarningsAsErrors</code></td><td>Una advertencia rompe la compilación, para no acumular deuda</td></tr>
+<tr><td><code>AnalysisLevel</code></td><td>Usa el nivel más reciente de los analizadores de código</td></tr>
+<tr><td><code>RootNamespace</code></td><td>El espacio de nombres raíz coincide con el nombre del proyecto</td></tr>
+</tbody></table></div>
+<h2 id="1-3-global-json"><a class="anchor" href="#1-3-global-json" aria-hidden="true">#</a>1.3 <code>global.json</code></h2>
+<div class="code-block"><span class="code-lang">json</span><pre><code class="language-json">{
+  &quot;sdk&quot;: {
+    &quot;version&quot;: &quot;9.0.100&quot;,
+    &quot;rollForward&quot;: &quot;latestFeature&quot;,
+    &quot;allowPrerelease&quot;: false
+  }
+}</code></pre></div>
+<p>1.3.1 Fija la versión del SDK que usan el equipo y el CI.</p>
+<p>1.3.2 <code>rollForward: latestFeature</code> permite usar un SDK 9.0.x de una banda de características posterior, como el 9.0.321 instalado. No acepta versiones mayores (10.x) ni preliminares.</p>
+<h2 id="1-4-directory-packages-props"><a class="anchor" href="#1-4-directory-packages-props" aria-hidden="true">#</a>1.4 <code>Directory.Packages.props</code></h2>
+<p>1.4.1 Activa la gestión central de paquetes (<code>ManagePackageVersionsCentrally</code>) y la fijación transitiva (<code>CentralPackageTransitivePinningEnabled</code>).</p>
+<p>1.4.2 En los <code>.csproj</code> los paquetes se referencian sin versión:</p>
+<div class="code-block"><span class="code-lang">xml</span><pre><code class="language-xml">&lt;PackageReference Include=&quot;MediatR&quot; /&gt;</code></pre></div>
+<p>1.4.3 La versión se define aquí, una sola vez:</p>
+<div class="code-block"><span class="code-lang">xml</span><pre><code class="language-xml">&lt;PackageVersion Include=&quot;MediatR&quot; Version=&quot;12.5.0&quot; /&gt;</code></pre></div>
+<p>1.4.4 La fijación transitiva impide que una dependencia indirecta traiga una versión distinta de la elegida. Si una dependencia exige una versión superior, la restauración falla con el error NU1109. Esto ocurrió con OpenTelemetry (ver <a href="../02-building-blocks/paquetes-y-licencias.html">paquetes y licencias</a>) y es un comportamiento deseado: evita mezclar versiones sin darse cuenta.</p>
+<h2 id="1-5-como-migrar-a-otra-version-de-net"><a class="anchor" href="#1-5-como-migrar-a-otra-version-de-net" aria-hidden="true">#</a>1.5 Cómo migrar a otra versión de .NET</h2>
+<p>1.5.1 Pasos mínimos, por ejemplo, de .NET 9 a .NET 10:</p>
+<ol>
+<li>Instalar el SDK nuevo en cada equipo.</li>
+<li>Cambiar <code>TargetFramework</code> en <code>Directory.Build.props</code>.</li>
+<li>Cambiar <code>sdk.version</code> en <code>global.json</code>.</li>
+<li>Subir las versiones de los paquetes que dependen de la plataforma (EF Core, Microsoft.Extensions.*, ASP.NET Core) en <code>Directory.Packages.props</code>.</li>
+<li>Cambiar <code>DOTNET_VERSION</code> en el archivo <code>.env</code> de los contenedores (disponible desde el grupo 5).</li>
+<li>Compilar, ejecutar las pruebas y revisar las notas de cambios incompatibles de la versión nueva.</li>
+</ol>
+<p>1.5.2 El procedimiento completo se documentará en la tarea 9.3.</p>
+<h2 id="1-6-paquetes-definidos-hasta-ahora"><a class="anchor" href="#1-6-paquetes-definidos-hasta-ahora" aria-hidden="true">#</a>1.6 Paquetes definidos hasta ahora</h2>
+<p>1.6.1 La lista completa, con versiones y motivo, está en <a href="../02-building-blocks/paquetes-y-licencias.html">paquetes y licencias</a>.</p>
+
+    </article>
+    <footer class="footer">Generado el 1 de diciembre de 2026 desde <code>docs/01-repositorio-base/configuracion-central.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-idea-general">1.1 Idea general</a></li><li><a href="#1-2-directory-build-props">1.2 `Directory.Build.props`</a></li><li><a href="#1-3-global-json">1.3 `global.json`</a></li><li><a href="#1-4-directory-packages-props">1.4 `Directory.Packages.props`</a></li><li><a href="#1-5-como-migrar-a-otra-version-de-net">1.5 Cómo migrar a otra versión de .NET</a></li><li><a href="#1-6-paquetes-definidos-hasta-ahora">1.6 Paquetes definidos hasta ahora</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

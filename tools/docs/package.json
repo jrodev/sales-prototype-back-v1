@@ -1,0 +1,13 @@
+{
+  "name": "sales-docs-builder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Convierte los archivos .md de /docs en páginas .html con diseño.",
+  "type": "module",
+  "scripts": {
+    "build": "node build-docs.mjs"
+  },
+  "dependencies": {
+    "marked": "^15.0.0"
+  }
+}

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupo 1: repositorio y solución base · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a class="active" href="index.html">Resumen</a></li><li><a href="configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-grupo-1-repositorio-y-solucion-base"><a class="anchor" href="#1-grupo-1-repositorio-y-solucion-base" aria-hidden="true">#</a>1. Grupo 1: repositorio y solución base</h1>
+<h2 id="1-1-objetivo"><a class="anchor" href="#1-1-objetivo" aria-hidden="true">#</a>1.1 Objetivo</h2>
+<p>1.1.1 Dejar listo el esqueleto del monorepo: la solución .NET, la configuración común de todos los proyectos y la estructura de carpetas. Cumple los requisitos 1.4.1.1, 1.4.1.4, 1.4.1.6, 1.4.1.7 y 1.4.1.9 del Spec 0.</p>
+<h2 id="1-2-tareas-realizadas"><a class="anchor" href="#1-2-tareas-realizadas" aria-hidden="true">#</a>1.2 Tareas realizadas</h2>
+<div class="table-wrap"><table><thead><tr><th>Tarea</th><th>Descripción</th><th>Estado</th></tr></thead><tbody>
+<tr><td>1.1</td><td>Crear <code>.gitignore</code>, <code>.editorconfig</code> y <code>Sales.sln</code></td><td>Completada</td></tr>
+<tr><td>1.2</td><td>Crear <code>Directory.Build.props</code>, <code>global.json</code> y <code>Directory.Packages.props</code></td><td>Completada</td></tr>
+<tr><td>1.3</td><td>Crear la estructura de carpetas</td><td>Completada</td></tr>
+</tbody></table></div>
+<h2 id="1-3-punto-de-partida"><a class="anchor" href="#1-3-punto-de-partida" aria-hidden="true">#</a>1.3 Punto de partida</h2>
+<p>1.3.1 El workspace contenía solo la carpeta <code>.git</code>, con el remoto <code>origin</code> apuntando a <code>github.com/jrodev/sales-prototype-back-v1</code>. La rama de trabajo es <code>feature/specs-sterings-kiro</code>.</p>
+<p>1.3.2 El SDK instalado es .NET 9.0.321.</p>
+<h2 id="1-4-archivos-de-la-raiz"><a class="anchor" href="#1-4-archivos-de-la-raiz" aria-hidden="true">#</a>1.4 Archivos de la raíz</h2>
+<div class="table-wrap"><table><thead><tr><th>Archivo</th><th>Para qué sirve</th></tr></thead><tbody>
+<tr><td><code>Sales.sln</code></td><td>Solución .NET del backend. Reúne todos los proyectos de <code>src/</code> y <code>tests/</code></td></tr>
+<tr><td><code>.gitignore</code></td><td>Archivos que Git ignora</td></tr>
+<tr><td><code>.editorconfig</code></td><td>Reglas de estilo de código para todos los editores</td></tr>
+<tr><td><code>global.json</code></td><td>Fija la versión del SDK de .NET</td></tr>
+<tr><td><code>Directory.Build.props</code></td><td>Configuración común de todos los proyectos</td></tr>
+<tr><td><code>Directory.Packages.props</code></td><td>Versiones de todos los paquetes NuGet</td></tr>
+</tbody></table></div>
+<p>1.4.1 El detalle de los tres archivos de configuración está en <a href="configuracion-central.html">configuración central</a>.</p>
+<h2 id="1-5-reglas-anadidas-al-gitignore"><a class="anchor" href="#1-5-reglas-anadidas-al-gitignore" aria-hidden="true">#</a>1.5 Reglas añadidas al <code>.gitignore</code></h2>
+<p>1.5.1 Sobre la plantilla de <code>dotnet new gitignore</code> se agregaron estas reglas:</p>
+<div class="table-wrap"><table><thead><tr><th>Regla</th><th>Motivo</th></tr></thead><tbody>
+<tr><td><code>node_modules/</code></td><td>Dependencias de los frontends y de las herramientas</td></tr>
+<tr><td><code>/web/**/dist/</code> y <code>/web/**/.angular/</code></td><td>Resultados de compilar Angular y React</td></tr>
+<tr><td><code>.env</code> y <code>.env.*</code></td><td>Variables de entorno reales, con contraseñas</td></tr>
+<tr><td><code>!.env.example</code></td><td>Excepción: la plantilla sí se versiona</td></tr>
+<tr><td><code>/infra/data/</code></td><td>Datos locales de los contenedores</td></tr>
+</tbody></table></div>
+<h2 id="1-6-estructura-de-carpetas"><a class="anchor" href="#1-6-estructura-de-carpetas" aria-hidden="true">#</a>1.6 Estructura de carpetas</h2>
+<div class="code-block"><span class="code-lang">text</span><pre><code class="language-text">/
+├── .github/workflows/     Pipeline de CI (grupo 8)
+├── .kiro/                 Specs y steering de Kiro
+├── docs/                  Esta documentación
+├── infra/scripts/         Docker Compose y scripts (grupo 5)
+├── src/
+│   ├── BuildingBlocks/    Componentes compartidos (grupo 2)
+│   ├── Gateway/           API Gateway (grupo 4)
+│   └── Services/          Microservicios (grupo 3 en adelante)
+├── tests/                 Pruebas (grupo 7)
+├── web/                   Portal Angular y administración React
+├── tools/docs/            Generador de la documentación HTML
+├── Directory.Build.props
+├── Directory.Packages.props
+├── global.json
+└── Sales.sln</code></pre></div>
+<p>1.6.1 Las carpetas vacías tienen un archivo <code>.gitkeep</code>, porque Git no versiona carpetas sin archivos. Se pueden borrar cuando la carpeta tenga contenido real.</p>
+<h2 id="1-7-verificacion"><a class="anchor" href="#1-7-verificacion" aria-hidden="true">#</a>1.7 Verificación</h2>
+<p>1.7.1 <code>dotnet build Sales.sln</code> resolvió el SDK 9.0.321 a través de <code>global.json</code>. En ese momento no había proyectos, y el comando solo avisó que no había nada que restaurar, como se esperaba.</p>
+<h2 id="1-8-estado-de-git"><a class="anchor" href="#1-8-estado-de-git" aria-hidden="true">#</a>1.8 Estado de Git</h2>
+<p>1.8.1 Los archivos de este grupo se crearon sin hacer commit. La confirmación y el <code>push</code> los realiza el usuario, o se le pide a Kiro.</p>
+<h2 id="1-9-como-se-aplica-en-el-resto-del-proyecto"><a class="anchor" href="#1-9-como-se-aplica-en-el-resto-del-proyecto" aria-hidden="true">#</a>1.9 Cómo se aplica en el resto del proyecto</h2>
+<p>1.9.1 Todo proyecto nuevo se crea con un <code>.csproj</code> mínimo, sin <code>TargetFramework</code> ni versiones de paquetes, porque ambos vienen de los archivos de la raíz.</p>
+<p>1.9.2 Para migrar a otra versión de .NET basta con cambiar tres puntos, descritos en <a href="configuracion-central.html">configuración central</a>, sección 1.5.</p>
+
+    </article>
+    <footer class="footer">Generado el 1 de diciembre de 2026 desde <code>docs/01-repositorio-base/README.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-objetivo">1.1 Objetivo</a></li><li><a href="#1-2-tareas-realizadas">1.2 Tareas realizadas</a></li><li><a href="#1-3-punto-de-partida">1.3 Punto de partida</a></li><li><a href="#1-4-archivos-de-la-raiz">1.4 Archivos de la raíz</a></li><li><a href="#1-5-reglas-anadidas-al-gitignore">1.5 Reglas añadidas al `.gitignore`</a></li><li><a href="#1-6-estructura-de-carpetas">1.6 Estructura de carpetas</a></li><li><a href="#1-7-verificacion">1.7 Verificación</a></li><li><a href="#1-8-estado-de-git">1.8 Estado de Git</a></li><li><a href="#1-9-como-se-aplica-en-el-resto-del-proyecto">1.9 Cómo se aplica en el resto del proyecto</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

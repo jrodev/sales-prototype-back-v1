@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto Sales.BuildingBlocks.Infrastructure · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="index.html">Resumen</a></li><li><a href="application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a class="active" href="infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-proyecto-sales-buildingblocks-infrastructure"><a class="anchor" href="#1-proyecto-sales-buildingblocks-infrastructure" aria-hidden="true">#</a>1. Proyecto <code>Sales.BuildingBlocks.Infrastructure</code></h1>
+<h2 id="1-1-proposito"><a class="anchor" href="#1-1-proposito" aria-hidden="true">#</a>1.1 Propósito</h2>
+<p>1.1.1 Implementaciones técnicas reutilizables: contexto de EF Core multi-tenant, caché en Redis, repositorio base de MongoDB y configuración de MassTransit con RabbitMQ.</p>
+<p>1.1.2 Ubicación: <code>src/BuildingBlocks/Sales.BuildingBlocks.Infrastructure/</code>. Depende de <code>Sales.BuildingBlocks.Application</code>.</p>
+<h2 id="1-2-mapa-de-archivos"><a class="anchor" href="#1-2-mapa-de-archivos" aria-hidden="true">#</a>1.2 Mapa de archivos</h2>
+<div class="table-wrap"><table><thead><tr><th>Carpeta</th><th>Archivo</th><th>Contenido</th></tr></thead><tbody>
+<tr><td><code>Persistence</code></td><td><code>TenantDbContext.cs</code></td><td>Contexto base de EF Core con aislamiento por tenant</td></tr>
+<tr><td><code>Caching</code></td><td><code>RedisCacheService.cs</code></td><td>Implementación de <code>ICacheService</code></td></tr>
+<tr><td><code>Caching</code></td><td><code>RedisServiceCollectionExtensions.cs</code></td><td><code>AddRedisCache</code></td></tr>
+<tr><td><code>Mongo</code></td><td><code>MongoTenantRepository.cs</code></td><td>Repositorio base por tenant</td></tr>
+<tr><td><code>Mongo</code></td><td><code>MongoServiceCollectionExtensions.cs</code></td><td><code>AddMongo</code> y creación de índice por tenant</td></tr>
+<tr><td><code>Messaging</code></td><td><code>MessagingServiceCollectionExtensions.cs</code></td><td><code>AddMessaging&lt;TDbContext&gt;</code></td></tr>
+<tr><td><code>Messaging</code></td><td><code>TenantMessageFilters.cs</code></td><td>Filtros de publicación y consumo</td></tr>
+</tbody></table></div>
+<h2 id="1-3-tenantdbcontext-sql-server-con-ef-core"><a class="anchor" href="#1-3-tenantdbcontext-sql-server-con-ef-core" aria-hidden="true">#</a>1.3 <code>TenantDbContext</code> (SQL Server con EF Core)</h2>
+<p>1.3.1 Clase abstracta de la que heredará el contexto de cada servicio. Recibe las opciones de EF Core y el <code>ITenantContext</code>.</p>
+<p>1.3.2 <strong>Filtro global.</strong> Para cada entidad raíz que implemente <code>ITenantEntity</code> aplica <code>TenantId == tenant actual</code> y crea un índice sobre <code>TenantId</code>. EF evalúa el filtro en cada consulta, porque lee la propiedad <code>CurrentTenantId</code> del contexto. Las entidades derivadas heredan el filtro de su raíz.</p>
+<p>1.3.3 <strong>Al guardar</strong> (<code>SaveChanges</code> y <code>SaveChangesAsync</code>):</p>
+<div class="table-wrap"><table><thead><tr><th>Estado de la entidad</th><th>Regla</th></tr></thead><tbody>
+<tr><td>Nueva</td><td>Se le asigna el tenant actual. Si ya traía otro tenant, se lanza un error</td></tr>
+<tr><td>Modificada o eliminada</td><td>Se lanza un error si pertenecía a otro tenant o si se intentó cambiar su <code>TenantId</code></td></tr>
+</tbody></table></div>
+<p>1.3.4 <strong>Falla cerrada.</strong> Si no hay tenant resuelto, <code>TenantId</code> lanza <code>TenantNotResolvedException</code>, por lo que ninguna consulta o escritura de una entidad de tenant puede ejecutarse sin él. Las migraciones no evalúan los filtros y se pueden aplicar sin tenant.</p>
+<p>1.3.5 <strong>Regla de uso.</strong> La clase derivada debe llamar a <code>base.OnModelCreating(modelBuilder)</code> después de configurar sus entidades, porque el filtro se aplica sobre las entidades ya registradas en el modelo.</p>
+<p>1.3.6 Las tablas de MassTransit (outbox e inbox) no implementan <code>ITenantEntity</code>, así que el filtro no las afecta.</p>
+<h2 id="1-4-redis"><a class="anchor" href="#1-4-redis" aria-hidden="true">#</a>1.4 Redis</h2>
+<p>1.4.1 <code>AddRedisCache(IConfiguration)</code> lee <code>ConnectionStrings:Redis</code>, crea un <code>IConnectionMultiplexer</code> único y registra <code>ICacheService</code>. Usa <code>AbortOnConnectFail = false</code>, de modo que el servicio arranca aunque Redis aún no responda y se reconecta solo.</p>
+<p>1.4.2 <code>RedisCacheService</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Método</th><th>Comportamiento</th></tr></thead><tbody>
+<tr><td><code>GetAsync</code></td><td>Lee el texto de la clave y lo deserializa desde JSON</td></tr>
+<tr><td><code>SetAsync</code></td><td>Serializa a JSON y guarda con expiración</td></tr>
+<tr><td><code>RemoveAsync</code></td><td>Borra una clave</td></tr>
+<tr><td><code>RemoveByPrefixAsync</code></td><td>Recorre los servidores no réplica, busca las claves con el prefijo y las borra</td></tr>
+</tbody></table></div>
+<p>1.4.3 En <code>RemoveByPrefixAsync</code> los caracteres especiales del patrón (<code>\</code>, <code>*</code>, <code>?</code>, <code>[</code>) se escapan, para que el prefijo se trate como texto literal.</p>
+<p>1.4.4 Limitación: buscar claves por patrón recorre el espacio de claves del servidor. Es aceptable con pocos datos de caché. Si el volumen crece, se cambiará por un índice de claves por tenant.</p>
+<h2 id="1-5-mongodb"><a class="anchor" href="#1-5-mongodb" aria-hidden="true">#</a>1.5 MongoDB</h2>
+<p>1.5.1 <code>AddMongo(IConfiguration)</code> lee <code>ConnectionStrings:Mongo</code> y <code>Mongo:Database</code>, y registra <code>IMongoClient</code> e <code>IMongoDatabase</code> como únicos.</p>
+<p>1.5.2 <code>MongoTenantRepository&lt;TDocument&gt;</code> es la clase base de los repositorios de lectura. <code>TDocument</code> debe implementar <code>ITenantDocument</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Método</th><th>Comportamiento</th></tr></thead><tbody>
+<tr><td><code>GetByIdAsync</code></td><td>Busca por <code>Id</code> dentro del tenant actual</td></tr>
+<tr><td><code>ListAsync</code></td><td>Lista los documentos del tenant, con filtro opcional que se combina con el del tenant</td></tr>
+<tr><td><code>UpsertAsync</code></td><td>Asigna el tenant actual al documento y lo inserta o reemplaza dentro de ese tenant</td></tr>
+<tr><td><code>DeleteAsync</code></td><td>Borra por <code>Id</code> dentro del tenant</td></tr>
+</tbody></table></div>
+<p>1.5.3 No existe ningún método que consulte sin el filtro de tenant. Una clase derivada que necesite consultas propias debe usar <code>WithTenant(filtro)</code>.</p>
+<p>1.5.4 <code>EnsureTenantIndexAsync</code> crea un índice sobre <code>TenantId</code> en la colección.</p>
+<p>1.5.5 Cada repositorio concreto define <code>CollectionName</code>.</p>
+<h2 id="1-6-mensajeria-con-masstransit-y-rabbitmq"><a class="anchor" href="#1-6-mensajeria-con-masstransit-y-rabbitmq" aria-hidden="true">#</a>1.6 Mensajería con MassTransit y RabbitMQ</h2>
+<p>1.6.1 <code>AddMessaging&lt;TDbContext&gt;(configuración, nombreDelServicio, ensamblados...)</code> configura el bus del servicio. Lee <code>RabbitMq:Host</code>, <code>RabbitMq:VirtualHost</code> (por defecto <code>/</code>), <code>RabbitMq:Username</code> y <code>RabbitMq:Password</code> (por defecto <code>guest</code>).</p>
+<p>1.6.2 Qué configura:</p>
+<div class="table-wrap"><table><thead><tr><th>Elemento</th><th>Detalle</th></tr></thead><tbody>
+<tr><td>Nombres de colas</td><td>Formato kebab-case con el prefijo del servicio</td></tr>
+<tr><td>Consumidores</td><td>Registra los de los ensamblados indicados</td></tr>
+<tr><td>Outbox transaccional</td><td>El evento se guarda en SQL Server en la misma transacción que los datos y un proceso lo publica después. Evita perder eventos si RabbitMQ está caído</td></tr>
+<tr><td>Inbox</td><td>Registra los mensajes ya procesados, para ignorar duplicados (idempotencia). Ventana de detección de duplicados: 30 minutos</td></tr>
+<tr><td>Reintentos</td><td>Exponencial: 5 intentos, entre 1 y 30 segundos</td></tr>
+<tr><td>Cola de errores</td><td>Agotados los reintentos, el mensaje pasa a la cola <code>&lt;endpoint&gt;_error</code></td></tr>
+<tr><td>Filtro de publicación</td><td><code>TenantPublishFilter</code></td></tr>
+<tr><td>Filtro de consumo</td><td><code>TenantConsumeFilter</code></td></tr>
+</tbody></table></div>
+<p>1.6.3 Orden en cada cola de recepción: primero el reintento y después el inbox y outbox de EF Core.</p>
+<p>1.6.4 El contexto del servicio (<code>TDbContext</code>) debe mapear las tablas de MassTransit en <code>OnModelCreating</code>:</p>
+<div class="code-block"><span class="code-lang">csharp</span><pre><code class="language-csharp">modelBuilder.AddInboxStateEntity();
+modelBuilder.AddOutboxMessageEntity();
+modelBuilder.AddOutboxStateEntity();</code></pre></div>
+<h2 id="1-7-propagacion-de-tenant-y-correlacion"><a class="anchor" href="#1-7-propagacion-de-tenant-y-correlacion" aria-hidden="true">#</a>1.7 Propagación de tenant y correlación</h2>
+<p>1.7.1 <code>TenantPublishFilter&lt;T&gt;</code>: al publicar, escribe en las cabeceras del mensaje el tenant (si hay uno resuelto) y el identificador de correlación.</p>
+<p>1.7.2 <code>TenantConsumeFilter&lt;T&gt;</code>: al consumir, lee las cabeceras y fija el tenant y la correlación antes de ejecutar el consumidor. Además agrega ambos valores al ámbito de log.</p>
+<p>1.7.3 Si el mensaje no trae un <code>X-Tenant-Id</code> que sea un GUID válido y distinto de vacío, el filtro lanza un error. El mensaje sigue entonces la política de reintentos y termina en la cola de errores, y nunca se procesa sin tenant.</p>
+<p>1.7.4 Para el identificador de correlación, si no hay cabecera, usa <code>CorrelationId</code>, <code>MessageId</code> o un valor nuevo, en ese orden.</p>
+<pre class="mermaid">sequenceDiagram
+    participant API as API (petición con tenant)
+    participant Pub as TenantPublishFilter
+    participant MQ as RabbitMQ
+    participant Con as TenantConsumeFilter
+    participant H as Consumidor
+    API-&gt;&gt;Pub: publica el evento
+    Pub-&gt;&gt;MQ: mensaje con cabeceras X-Tenant-Id y X-Correlation-Id
+    MQ-&gt;&gt;Con: entrega
+    Con-&gt;&gt;Con: fija tenant y correlación
+    Con-&gt;&gt;H: ejecuta el consumidor</pre>
+<h2 id="1-8-pendiente-de-verificar-en-ejecucion"><a class="anchor" href="#1-8-pendiente-de-verificar-en-ejecucion" aria-hidden="true">#</a>1.8 Pendiente de verificar en ejecución</h2>
+<p>1.8.1 Todo este proyecto compila, pero ninguna pieza se ha ejecutado contra los servicios reales. Los grupos 6 y 7 cubren esa verificación. En particular: aislamiento de tenant en SQL y Mongo, funcionamiento del outbox y del inbox, y la llegada de las cabeceras hasta el consumidor.</p>
+
+    </article>
+    <footer class="footer">Generado el 1 de diciembre de 2026 desde <code>docs/02-building-blocks/infrastructure.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-proposito">1.1 Propósito</a></li><li><a href="#1-2-mapa-de-archivos">1.2 Mapa de archivos</a></li><li><a href="#1-3-tenantdbcontext-sql-server-con-ef-core">1.3 `TenantDbContext` (SQL Server con EF Core)</a></li><li><a href="#1-4-redis">1.4 Redis</a></li><li><a href="#1-5-mongodb">1.5 MongoDB</a></li><li><a href="#1-6-mensajeria-con-masstransit-y-rabbitmq">1.6 Mensajería con MassTransit y RabbitMQ</a></li><li><a href="#1-7-propagacion-de-tenant-y-correlacion">1.7 Propagación de tenant y correlación</a></li><li><a href="#1-8-pendiente-de-verificar-en-ejecucion">1.8 Pendiente de verificar en ejecución</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>
