@@ -58,16 +58,21 @@
 
 ## 1.7 Caché
 
-1.7.1 `ICacheService` ofrece `GetAsync`, `SetAsync` (con expiración), `RemoveAsync` y `RemoveByPrefixAsync`.
+1.7.1 `ICacheService` ofrece `GetAsync`, `SetAsync` (con expiración), `RemoveAsync`, `GetVersionAsync` e `IncrementVersionAsync`. Hasta el grupo 7 incluía `RemoveByPrefixAsync`, que se eliminó al corregir una condición de carrera (ver [07-pruebas/correccion-cache.md](../07-pruebas/correccion-cache.md)).
 
-1.7.2 `GetOrCreateAsync` (método de extensión): devuelve el valor de la caché, o ejecuta una función para crearlo, lo guarda y lo devuelve.
+1.7.2 Extensiones:
+- 1.7.2.1 `GetOrCreateAsync`: devuelve el valor de la caché, o ejecuta una función para crearlo, lo guarda y lo devuelve.
+- 1.7.2.2 `GetOrCreateVersionedAsync`: igual, pero la clave incluye la versión actual del recurso del tenant. Es la forma recomendada para listas que se invalidan con eventos.
 
-1.7.3 `CacheKeys` construye claves con el formato `{servicio}:{tenantId}:{recurso}[:{id}]`. El tenant se escribe sin guiones (formato `N`).
+1.7.3 `CacheKeys` construye claves que siempre incluyen el tenant, sin guiones (formato `N`):
 
 ```csharp
-var key    = CacheKeys.For("sample", tenantId, "items");        // sample:<tenant>:items
-var prefix = CacheKeys.PrefixFor("sample", tenantId, "items");  // para invalidar
+CacheKeys.VersionKey("sample", tenantId, "items");    // sample:<tenant>:items:version  (contador, no expira)
+CacheKeys.Versioned("sample", tenantId, "items", 3);  // sample:<tenant>:items:v3       (datos de la versión 3)
+CacheKeys.For("sample", tenantId, "items", id);       // sample:<tenant>:items:<id>     (sin versión)
 ```
+
+1.7.3.1 Para invalidar una lista basta con `IncrementVersionAsync(CacheKeys.VersionKey(...))`, después de actualizar el modelo de lectura.
 
 1.7.4 Como todas las claves incluyen el tenant, una empresa nunca lee la caché de otra.
 

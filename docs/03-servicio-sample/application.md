@@ -52,9 +52,11 @@ public sealed record CreateSampleItem(string Name, decimal Price) : ICommand<Gui
 1.4.1 Archivo: `Sales.Sample.Application/Items/GetSampleItems.cs`. Devuelve una lista de `SampleItemDto(Id, Name, Price, CreatedOn)` ordenada por fecha de creación.
 
 1.4.2 Pasos:
-1. Construye la clave `sample:{tenantId}:items`.
+1. Lee la versión de la lista del tenant (`sample:{tenantId}:items:version`) y construye la clave `sample:{tenantId}:items:v{versión}`.
 2. Si está en Redis, devuelve la lista guardada.
 3. Si no, lee el modelo de lectura desde MongoDB, la guarda en Redis durante 5 minutos y la devuelve.
+
+1.4.2.1 Hasta el grupo 7 la clave no tenía versión. Se agregó para corregir una condición de carrera, ver [07-pruebas/correccion-cache.md](../07-pruebas/correccion-cache.md).
 
 1.4.3 La consulta nunca usa EF Core ni SQL Server, según el diseño 1.7.4.
 

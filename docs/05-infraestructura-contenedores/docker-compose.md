@@ -89,7 +89,7 @@ flowchart LR
 |---|---|---|
 | `sqlserver` | 2048 MB | `MSSQL_MEMORY_LIMIT_MB=1536`, para que SQL Server no choque con el límite del contenedor |
 | `mongo` | 512 MB | `--wiredTigerCacheSizeGB 0.25` |
-| `redis` | 256 MB | `--maxmemory 200mb` con expulsión `allkeys-lru` |
+| `redis` | 256 MB | `--maxmemory 200mb` con expulsión `volatile-lru` (solo claves con expiración; desde el grupo 7, para no expulsar los contadores de versión de la caché) |
 | `rabbitmq` | 512 MB | RabbitMQ detecta el límite del contenedor |
 | `observability` | 256 MB | |
 | `gateway` | 256 MB | .NET ajusta el recolector de memoria al límite del contenedor |

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruebas de arquitectura · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="../03-servicio-sample/index.html">Resumen</a></li><li><a href="../03-servicio-sample/api.html">API de Sample</a></li><li><a href="../03-servicio-sample/application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="../03-servicio-sample/infrastructure.html">Infraestructura de Sample</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 4: API Gateway con YARP</div><ul><li><a href="../04-api-gateway/index.html">Resumen</a></li><li><a href="../04-api-gateway/codigo.html">Código del Gateway</a></li><li><a href="../04-api-gateway/configuracion.html">Configuración del Gateway</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 5: infraestructura y contenedores</div><ul><li><a href="../05-infraestructura-contenedores/index.html">Resumen</a></li><li><a href="../05-infraestructura-contenedores/despliegue.html">Scripts de despliegue y configuración</a></li><li><a href="../05-infraestructura-contenedores/docker-compose.html">Docker Compose</a></li><li><a href="../05-infraestructura-contenedores/imagenes.html">Imágenes de los servicios .NET</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 6: punto de control de ejecución local</div><ul><li><a href="../06-punto-de-control-local/index.html">Resumen</a></li><li><a href="../06-punto-de-control-local/prueba-de-humo.html">Prueba de humo del flujo completo</a></li><li><a href="../06-punto-de-control-local/verificacion-datos.html">Verificación de datos y reproceso de errores</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 7: pruebas automáticas exigidas por los requisitos</div><ul><li><a href="index.html">Resumen</a></li><li><a href="correccion-cache.html">Corrección: caché versionada por tenant</a></li><li><a class="active" href="pruebas-de-arquitectura.html">Pruebas de arquitectura</a></li><li><a href="pruebas-de-integracion.html">Pruebas de integración con Testcontainers</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-pruebas-de-arquitectura"><a class="anchor" href="#1-pruebas-de-arquitectura" aria-hidden="true">#</a>1. Pruebas de arquitectura</h1>
+<h2 id="1-1-proposito"><a class="anchor" href="#1-1-proposito" aria-hidden="true">#</a>1.1 Propósito</h2>
+<p>1.1.1 Comprueban de forma automática el criterio 1.4.1.3: las dependencias entre capas van hacia el interior. Si alguien agrega, por ejemplo, una referencia a EF Core en la capa de aplicación, la prueba falla y el CI lo detecta.</p>
+<p>1.1.2 Usan <strong>NetArchTest.Rules</strong> 1.3.2 (licencia MIT), que inspecciona los ensamblados compilados. No necesitan Docker y tardan menos de 2 segundos.</p>
+<h2 id="1-2-reglas-de-los-buildingblocks"><a class="anchor" href="#1-2-reglas-de-los-buildingblocks" aria-hidden="true">#</a>1.2 Reglas de los BuildingBlocks</h2>
+<p>1.2.1 Archivo: <code>tests/Sales.BuildingBlocks.Tests/Architecture/BuildingBlocksLayerTests.cs</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Prueba</th><th>Ensamblado</th><th>No puede depender de</th></tr></thead><tbody>
+<tr><td><code>Domain_no_depende_de_otras_capas_ni_de_librerias_tecnicas</code></td><td><code>BuildingBlocks.Domain</code></td><td>Application, Infrastructure, Web, MediatR, FluentValidation, EF Core, MongoDB, MassTransit, Redis, ASP.NET Core, Serilog, OpenTelemetry</td></tr>
+<tr><td><code>Application_no_depende_de_Infrastructure_ni_de_Web_ni_de_almacenes</code></td><td><code>BuildingBlocks.Application</code></td><td>Infrastructure, Web, EF Core, MongoDB, MassTransit, Redis, ASP.NET Core, Serilog, OpenTelemetry</td></tr>
+<tr><td><code>Infrastructure_no_depende_de_Web</code></td><td><code>BuildingBlocks.Infrastructure</code></td><td>Web, ASP.NET Core</td></tr>
+<tr><td><code>Web_no_depende_de_Infrastructure</code></td><td><code>BuildingBlocks.Web</code></td><td>Infrastructure, EF Core, MassTransit</td></tr>
+</tbody></table></div>
+<h2 id="1-3-reglas-del-servicio-sample"><a class="anchor" href="#1-3-reglas-del-servicio-sample" aria-hidden="true">#</a>1.3 Reglas del servicio <code>Sample</code></h2>
+<p>1.3.1 Archivo: <code>tests/Sales.Sample.Tests/Architecture/SampleLayerTests.cs</code>. Cada servicio prueba sus propias capas, de modo que al copiar la plantilla también se copian sus pruebas.</p>
+<div class="table-wrap"><table><thead><tr><th>Prueba</th><th>Ensamblado</th><th>No puede depender de</th></tr></thead><tbody>
+<tr><td><code>Domain_solo_depende_del_dominio_compartido</code></td><td><code>Sample.Domain</code></td><td>Application, Infrastructure, Api y Contracts del servicio; Application, Infrastructure y Web compartidos; MediatR, FluentValidation y librerías técnicas</td></tr>
+<tr><td><code>Contracts_no_depende_de_ningun_otro_proyecto</code></td><td><code>Sample.Contracts</code></td><td>Cualquier otro proyecto <code>Sales.*</code> y librerías técnicas</td></tr>
+<tr><td><code>Application_no_depende_de_Infrastructure_ni_de_la_Api_ni_de_almacenes</code></td><td><code>Sample.Application</code></td><td>Infrastructure y Api del servicio; Infrastructure y Web compartidos; librerías técnicas</td></tr>
+<tr><td><code>Infrastructure_no_depende_de_la_Api</code></td><td><code>Sample.Infrastructure</code></td><td>Api del servicio, Web compartido, ASP.NET Core</td></tr>
+</tbody></table></div>
+<pre class="mermaid">flowchart TB
+    Api[Sample.Api] --&gt; Infra[Sample.Infrastructure]
+    Api --&gt; App[Sample.Application]
+    Infra --&gt; App
+    App --&gt; Dom[Sample.Domain]
+    App --&gt; Con[Sample.Contracts]
+    Infra -. prohibido .-x Api
+    App -. prohibido .-x Infra
+    Dom -. prohibido .-x App</pre>
+<h2 id="1-4-como-funciona"><a class="anchor" href="#1-4-como-funciona" aria-hidden="true">#</a>1.4 Cómo funciona</h2>
+<p>1.4.1 <code>Types.InAssembly(ensamblado).ShouldNot().HaveDependencyOnAny(espacios de nombres)</code> revisa todos los tipos del ensamblado. Si alguno usa un tipo de un espacio de nombres prohibido, la prueba falla y el mensaje lista los tipos que incumplen.</p>
+<p>1.4.2 La comparación es por prefijo del espacio de nombres: <code>MongoDB</code> cubre <code>MongoDB.Driver</code>, <code>MongoDB.Bson</code>, etc.</p>
+<h2 id="1-5-ubicacion-respecto-al-diseno"><a class="anchor" href="#1-5-ubicacion-respecto-al-diseno" aria-hidden="true">#</a>1.5 Ubicación respecto al diseño</h2>
+<p>1.5.1 El diseño (1.4.5) ubicaba las pruebas de arquitectura en <code>Sales.BuildingBlocks.Tests</code>. Las de los BuildingBlocks están ahí. Las de <code>Sample</code> se pusieron en <code>Sales.Sample.Tests</code>, para que cada servicio sea dueño de sus reglas.</p>
+
+    </article>
+    <footer class="footer">Generado el 2 de diciembre de 2026 desde <code>docs/07-pruebas/pruebas-de-arquitectura.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-proposito">1.1 Propósito</a></li><li><a href="#1-2-reglas-de-los-buildingblocks">1.2 Reglas de los BuildingBlocks</a></li><li><a href="#1-3-reglas-del-servicio-sample">1.3 Reglas del servicio `Sample`</a></li><li><a href="#1-4-como-funciona">1.4 Cómo funciona</a></li><li><a href="#1-5-ubicacion-respecto-al-diseno">1.5 Ubicación respecto al diseño</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

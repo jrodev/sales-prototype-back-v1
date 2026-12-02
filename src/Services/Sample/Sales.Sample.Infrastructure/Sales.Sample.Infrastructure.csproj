@@ -8,6 +8,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Las pruebas de aislamiento usan los repositorios internos directamente. -->
+    <InternalsVisibleTo Include="Sales.Sample.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Sales.Sample.Application\Sales.Sample.Application.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Sales.BuildingBlocks.Infrastructure\Sales.BuildingBlocks.Infrastructure.csproj" />
   </ItemGroup>

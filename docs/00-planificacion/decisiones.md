@@ -30,6 +30,11 @@
 | 20 | RabbitMQ | 4.2 en lugar de 3.x | La línea 3.13 ya no tiene soporte de la comunidad | Mantener 3.13 |
 | 21 | `Guid` en MongoDB | Representación estándar (UUID, subtipo 4), registrada en `AddMongo` | El driver 3.x la exige; es el formato interoperable | Representación heredada de C# (subtipo 3) |
 | 22 | Reproceso de la cola de errores | Plugin shovel de RabbitMQ, a mano | Sin código adicional; se usa poco | Consumidor propio de reproceso |
+| 23 | Framework de pruebas | xUnit 2.9.3 con sus aserciones | Licencia Apache-2.0 y soporte maduro de Testcontainers | FluentAssertions (licencia no comercial desde la v8) |
+| 24 | Infraestructura de las pruebas de integración | Testcontainers: contenedores efímeros por ejecución | Repetible en la laptop y en GitHub Actions, sin depender del perfil `core` | Usar los contenedores de `docker-compose` |
+| 25 | API en las pruebas del flujo | Una sola `WebApplicationFactory` por colección | Varias APIs competirían por la misma cola de RabbitMQ | Una API por prueba |
+| 26 | Invalidación de la caché | Versión por recurso y tenant (`INCR`), aprobada por el usuario | Elimina la condición de carrera del borrado y el `SCAN` de Redis | Borrado de claves por prefijo (diseño original) |
+| 27 | Política de memoria de Redis | `volatile-lru` | No expulsa los contadores de versión, que no expiran | `allkeys-lru` |
 
 ## 1.3 Decisión con riesgo conocido: .NET 9
 

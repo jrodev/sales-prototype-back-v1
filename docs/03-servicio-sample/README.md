@@ -52,7 +52,7 @@ sequenceDiagram
     SQL-->>MQ: el outbox publica SampleItemCreated
     MQ->>CO: entrega con cabeceras de tenant
     CO->>M: upsert en sample_items
-    CO->>R: borra sample:{tenant}:items
+    CO->>R: INCR sample:{tenant}:items:version
     C->>API: GET /api/sample/items
     API->>R: busca en caché
     API->>M: si no está, lee y guarda en caché

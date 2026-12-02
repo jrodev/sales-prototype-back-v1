@@ -12,7 +12,8 @@ public static class MessagingServiceCollectionExtensions
     /// Configura MassTransit con RabbitMQ para un servicio:
     /// outbox transaccional (publicación) e inbox (idempotencia al consumir) sobre EF Core,
     /// reintento exponencial, cola de errores (<c>_error</c>) y propagación de tenant y correlación.
-    /// Lee <c>RabbitMq:Host</c>, <c>RabbitMq:VirtualHost</c>, <c>RabbitMq:Username</c> y <c>RabbitMq:Password</c>.
+    /// Lee <c>RabbitMq:Host</c>, <c>RabbitMq:Port</c> (5672 por defecto), <c>RabbitMq:VirtualHost</c>,
+    /// <c>RabbitMq:Username</c> y <c>RabbitMq:Password</c>.
     /// </summary>
     /// <typeparam name="TDbContext">
     /// Contexto del servicio. Debe mapear las tablas de outbox e inbox
@@ -27,6 +28,7 @@ public static class MessagingServiceCollectionExtensions
     {
         var host = configuration["RabbitMq:Host"]
             ?? throw new InvalidOperationException("Falta la configuración 'RabbitMq:Host'.");
+        var port = configuration.GetValue<ushort?>("RabbitMq:Port") ?? 5672;
         var virtualHost = configuration["RabbitMq:VirtualHost"] ?? "/";
         var username = configuration["RabbitMq:Username"] ?? "guest";
         var password = configuration["RabbitMq:Password"] ?? "guest";
@@ -58,7 +60,7 @@ public static class MessagingServiceCollectionExtensions
 
             x.UsingRabbitMq((context, cfg) =>
             {
-                cfg.Host(host, virtualHost, h =>
+                cfg.Host(host, port, virtualHost, h =>
                 {
                     h.Username(username);
                     h.Password(password);

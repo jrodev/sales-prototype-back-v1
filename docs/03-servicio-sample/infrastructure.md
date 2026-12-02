@@ -80,7 +80,7 @@ dotnet tool run dotnet-ef migrations add InitialCreate `
 1.7.1 El tenant ya viene fijado por `TenantConsumeFilter`. El consumidor:
 1. Comprueba que el `TenantId` del cuerpo coincide con el de la cabecera. Si no, falla.
 2. Hace upsert del documento en MongoDB.
-3. Borra de Redis las claves con el prefijo `sample:{tenantId}:items`.
+3. Incrementa en Redis la versión `sample:{tenantId}:items:version`. Las consultas siguientes usan una clave nueva, y la lista anterior expira sola. Hasta el grupo 7 se borraban las claves por prefijo, ver [07-pruebas/correccion-cache.md](../07-pruebas/correccion-cache.md).
 
 1.7.2 Es idempotente: si el mensaje llega dos veces, el upsert deja el mismo documento. Además, el inbox de MassTransit descarta los duplicados.
 

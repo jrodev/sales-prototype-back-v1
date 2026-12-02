@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Pruebas del servicio Sample:
+      - Architecture: capas del servicio (sin Docker).
+      - Integration: aislamiento de tenant y flujo CQRS con Testcontainers (requieren Docker).
+  -->
+
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="Testcontainers.MongoDb" />
+    <PackageReference Include="Testcontainers.RabbitMq" />
+    <PackageReference Include="Testcontainers.Redis" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Services\Sample\Sales.Sample.Api\Sales.Sample.Api.csproj" />
+  </ItemGroup>
+
+</Project>

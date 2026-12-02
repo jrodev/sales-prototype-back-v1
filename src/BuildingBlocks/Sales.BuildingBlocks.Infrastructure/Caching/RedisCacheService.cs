@@ -23,32 +23,16 @@ public sealed class RedisCacheService(IConnectionMultiplexer redis) : ICacheServ
     public Task RemoveAsync(string key, CancellationToken cancellationToken = default) =>
         Db.KeyDeleteAsync(key);
 
-    public async Task RemoveByPrefixAsync(string prefix, CancellationToken cancellationToken = default)
+    public async Task<long> GetVersionAsync(string versionKey, CancellationToken cancellationToken = default)
     {
-        var pattern = EscapePattern(prefix) + "*";
-
-        foreach (var endpoint in redis.GetEndPoints())
-        {
-            var server = redis.GetServer(endpoint);
-            if (!server.IsConnected || server.IsReplica)
-            {
-                continue;
-            }
-
-            var keys = new List<RedisKey>();
-            await foreach (var key in server.KeysAsync(pattern: pattern, pageSize: 250))
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                keys.Add(key);
-            }
-
-            if (keys.Count > 0)
-            {
-                await Db.KeyDeleteAsync([.. keys]);
-            }
-        }
+        var value = await Db.StringGetAsync(versionKey);
+        return value.TryParse(out long version) ? version : 0;
     }
 
-    private static string EscapePattern(string value) =>
-        value.Replace("\\", "\\\\").Replace("*", "\\*").Replace("?", "\\?").Replace("[", "\\[");
+    /// <summary>
+    /// INCR es atómico en Redis: dos invalidaciones simultáneas producen dos versiones distintas.
+    /// La clave de versión no tiene expiración; Redis se configura con <c>volatile-lru</c> para no expulsarla.
+    /// </summary>
+    public Task<long> IncrementVersionAsync(string versionKey, CancellationToken cancellationToken = default) =>
+        Db.StringIncrementAsync(versionKey);
 }

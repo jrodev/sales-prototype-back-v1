@@ -32,7 +32,7 @@ powershell -ExecutionPolicy Bypass -File infra\scripts\smoke-test.ps1 -BaseUrl h
 
 1.3.1 El `GET` lee de MongoDB, que se actualiza cuando llega el evento. Por eso P7 repite la consulta cada 0,5 segundos hasta que aparece el ítem, con un máximo de 20 segundos (`-WaitSeconds`). El detalle informa cuánto tardó.
 
-1.3.2 La caché de Redis no oculta el ítem nuevo: el consumidor borra las claves del tenant al actualizar MongoDB.
+1.3.2 La caché de Redis no oculta el ítem nuevo: el consumidor invalida la caché del tenant al actualizar MongoDB. Desde el grupo 7 lo hace incrementando la versión de la clave, en lugar de borrarla.
 
 ```mermaid
 sequenceDiagram

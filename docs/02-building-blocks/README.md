@@ -83,7 +83,7 @@ app.Run();
 - 1.7.2.1 Que el filtro de tenant de `TenantDbContext` aísle los datos entre empresas.
 - 1.7.2.2 Que el outbox publique los eventos y que el inbox ignore los duplicados.
 - 1.7.2.3 Que las cabeceras de tenant y correlación lleguen de la petición HTTP hasta el consumidor del evento.
-- 1.7.2.4 Que `RemoveByPrefixAsync` invalide las claves esperadas en Redis.
+- 1.7.2.4 Que `RemoveByPrefixAsync` invalide las claves esperadas en Redis. (Reemplazado en el grupo 7 por la invalidación con versión.)
 - 1.7.2.5 Que `/health/ready` refleje el estado de las cuatro dependencias.
 
 ## 1.8 Problemas encontrados y cómo se resolvieron

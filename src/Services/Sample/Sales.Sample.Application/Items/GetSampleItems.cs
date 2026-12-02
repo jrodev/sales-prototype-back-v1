@@ -21,10 +21,11 @@ public sealed class GetSampleItemsHandler(
 
     public async Task<IReadOnlyList<SampleItemDto>> Handle(GetSampleItems query, CancellationToken cancellationToken)
     {
-        var key = CacheKeys.For(Service, tenant.TenantId, Resource);
-
-        return await cache.GetOrCreateAsync(
-            key,
+        // La clave incluye la versión del recurso del tenant; el consumidor la incrementa al cambiar los datos.
+        return await cache.GetOrCreateVersionedAsync(
+            Service,
+            tenant.TenantId,
+            Resource,
             async ct =>
             {
                 var documents = await repository.GetAllAsync(ct);
@@ -34,6 +35,6 @@ public sealed class GetSampleItemsHandler(
                     .ToList();
             },
             CacheDuration,
-            cancellationToken);
+            cancellationToken: cancellationToken);
     }
 }

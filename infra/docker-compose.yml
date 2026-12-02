@@ -78,7 +78,7 @@ services:
     profiles: [infra, core, full]
     restart: unless-stopped
     networks: [sales]
-    # Solo caché: sin persistencia y con expulsión LRU al llegar al tope de memoria.
+    # Solo caché: sin persistencia y con expulsión LRU de las claves con expiración al llegar al tope de memoria.
     command:
       - redis-server
       - --requirepass
@@ -89,8 +89,10 @@ services:
       - "no"
       - --maxmemory
       - 200mb
+      # volatile-lru: solo expulsa claves con expiración (los datos en caché). Los contadores de versión
+      # no expiran y nunca se expulsan; perderlos podría reactivar datos viejos de una versión anterior.
       - --maxmemory-policy
-      - allkeys-lru
+      - volatile-lru
     environment:
       REDISCLI_AUTH: ${REDIS_PASSWORD}
     healthcheck:

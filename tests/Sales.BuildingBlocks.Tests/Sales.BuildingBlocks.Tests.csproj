@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pruebas de arquitectura de los BuildingBlocks. No necesitan Docker. -->
+
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BuildingBlocks\Sales.BuildingBlocks.Domain\Sales.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\..\src\BuildingBlocks\Sales.BuildingBlocks.Application\Sales.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\src\BuildingBlocks\Sales.BuildingBlocks.Infrastructure\Sales.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\BuildingBlocks\Sales.BuildingBlocks.Web\Sales.BuildingBlocks.Web.csproj" />
+  </ItemGroup>
+
+</Project>

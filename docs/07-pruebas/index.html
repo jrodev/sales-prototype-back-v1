@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupo 7: pruebas automáticas exigidas por los requisitos · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="../03-servicio-sample/index.html">Resumen</a></li><li><a href="../03-servicio-sample/api.html">API de Sample</a></li><li><a href="../03-servicio-sample/application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="../03-servicio-sample/infrastructure.html">Infraestructura de Sample</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 4: API Gateway con YARP</div><ul><li><a href="../04-api-gateway/index.html">Resumen</a></li><li><a href="../04-api-gateway/codigo.html">Código del Gateway</a></li><li><a href="../04-api-gateway/configuracion.html">Configuración del Gateway</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 5: infraestructura y contenedores</div><ul><li><a href="../05-infraestructura-contenedores/index.html">Resumen</a></li><li><a href="../05-infraestructura-contenedores/despliegue.html">Scripts de despliegue y configuración</a></li><li><a href="../05-infraestructura-contenedores/docker-compose.html">Docker Compose</a></li><li><a href="../05-infraestructura-contenedores/imagenes.html">Imágenes de los servicios .NET</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 6: punto de control de ejecución local</div><ul><li><a href="../06-punto-de-control-local/index.html">Resumen</a></li><li><a href="../06-punto-de-control-local/prueba-de-humo.html">Prueba de humo del flujo completo</a></li><li><a href="../06-punto-de-control-local/verificacion-datos.html">Verificación de datos y reproceso de errores</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 7: pruebas automáticas exigidas por los requisitos</div><ul><li><a class="active" href="index.html">Resumen</a></li><li><a href="correccion-cache.html">Corrección: caché versionada por tenant</a></li><li><a href="pruebas-de-arquitectura.html">Pruebas de arquitectura</a></li><li><a href="pruebas-de-integracion.html">Pruebas de integración con Testcontainers</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-grupo-7-pruebas-automaticas-exigidas-por-los-requisitos"><a class="anchor" href="#1-grupo-7-pruebas-automaticas-exigidas-por-los-requisitos" aria-hidden="true">#</a>1. Grupo 7: pruebas automáticas exigidas por los requisitos</h1>
+<h2 id="1-1-objetivo"><a class="anchor" href="#1-1-objetivo" aria-hidden="true">#</a>1.1 Objetivo</h2>
+<p>1.1.1 Convertir en pruebas automáticas, repetibles y aptas para el CI, las comprobaciones que exigen tres criterios del Spec 0:</p>
+<div class="table-wrap"><table><thead><tr><th>Criterio</th><th>Exigencia</th><th>Pruebas</th></tr></thead><tbody>
+<tr><td>1.4.1.3</td><td>Las dependencias entre capas van hacia el interior</td><td>8 pruebas de arquitectura</td></tr>
+<tr><td>1.4.7.6</td><td>Un tenant no puede leer datos de otro</td><td>11 pruebas de aislamiento (SQL Server y MongoDB)</td></tr>
+<tr><td>1.4.3.6</td><td>El flujo comando, evento, modelo de lectura y consulta funciona</td><td>3 pruebas del flujo con la API real</td></tr>
+<tr><td>1.4.5.4</td><td>Al llegar un evento se invalida la caché afectada</td><td>3 pruebas de regresión de la caché (agregadas con la corrección de 1.8)</td></tr>
+</tbody></table></div>
+<p>1.1.2 Son las únicas pruebas automáticas del Spec 0, porque el steering (1.1.4) solo admite las que exigen los requisitos. Las 3 de regresión de la caché las justifica el criterio 1.4.5.4.</p>
+<h2 id="1-2-tareas-realizadas"><a class="anchor" href="#1-2-tareas-realizadas" aria-hidden="true">#</a>1.2 Tareas realizadas</h2>
+<div class="table-wrap"><table><thead><tr><th>Tarea</th><th>Descripción</th><th>Estado</th></tr></thead><tbody>
+<tr><td>7.1</td><td>Pruebas de arquitectura con NetArchTest</td><td>Completada: 8 de 8 OK (4 de BuildingBlocks y 4 de <code>Sample</code>)</td></tr>
+<tr><td>7.2</td><td>Aislamiento de tenant en SQL Server y MongoDB con Testcontainers</td><td>Completada: 11 de 11 OK</td></tr>
+<tr><td>7.3</td><td>Flujo comando, evento, modelo de lectura y consulta con Testcontainers</td><td>Completada: 3 de 3 OK</td></tr>
+</tbody></table></div>
+<h2 id="1-3-proyectos-de-prueba"><a class="anchor" href="#1-3-proyectos-de-prueba" aria-hidden="true">#</a>1.3 Proyectos de prueba</h2>
+<div class="table-wrap"><table><thead><tr><th>Proyecto</th><th>Contenido</th><th>¿Necesita Docker?</th></tr></thead><tbody>
+<tr><td><code>tests/Sales.BuildingBlocks.Tests</code></td><td>Arquitectura de los BuildingBlocks (4 pruebas)</td><td>No</td></tr>
+<tr><td><code>tests/Sales.Sample.Tests</code></td><td>Arquitectura de <code>Sample</code> (4), regresión de caché (3), aislamiento (11) y flujo CQRS (3)</td><td>Sí, para las 14 de integración</td></tr>
+<tr><td><code>tests/Directory.Build.props</code></td><td>Paquetes comunes de prueba (xUnit, Test SDK)</td><td></td></tr>
+</tbody></table></div>
+<p>1.3.1 Las pruebas llevan la categoría <code>Architecture</code>, <code>Unit</code> o <code>Integration</code>, para poder ejecutarlas por separado.</p>
+<h2 id="1-4-como-ejecutarlas"><a class="anchor" href="#1-4-como-ejecutarlas" aria-hidden="true">#</a>1.4 Cómo ejecutarlas</h2>
+<div class="code-block"><span class="code-lang">powershell</span><pre><code class="language-powershell"># Todas (requiere Docker Desktop en marcha)
+dotnet test Sales.sln
+
+# Solo las que no necesitan Docker
+dotnet test Sales.sln --filter &quot;Category=Architecture|Category=Unit&quot;
+
+# Solo las de integración
+dotnet test Sales.sln --filter &quot;Category=Integration&quot;</code></pre></div>
+<p>1.4.1 No hace falta tener levantado el perfil <code>core</code>: Testcontainers crea y elimina sus propios contenedores, en puertos aleatorios, sin tocar los del perfil.</p>
+<h2 id="1-5-resultados"><a class="anchor" href="#1-5-resultados" aria-hidden="true">#</a>1.5 Resultados</h2>
+<pre class="mermaid">pie showData title 25 pruebas por tipo (todas OK)
+    &quot;Arquitectura&quot; : 8
+    &quot;Aislamiento de tenant&quot; : 11
+    &quot;Flujo CQRS&quot; : 3
+    &quot;Regresión de caché&quot; : 3</pre>
+<div class="table-wrap"><table><thead><tr><th>Ejecución</th><th>Resultado</th><th>Duración</th></tr></thead><tbody>
+<tr><td>1</td><td>21 de 22: falló la prueba principal del flujo CQRS (ver 1.6)</td><td>62 s, incluida la primera descarga de <code>ryuk</code></td></tr>
+<tr><td>2 (tras corregir)</td><td>22 de 22 OK</td><td>24 s</td></tr>
+<tr><td>3 (estabilidad)</td><td>22 de 22 OK</td><td>18 s (14 s las de <code>Sample</code>)</td></tr>
+<tr><td>4 (estabilidad)</td><td>22 de 22 OK</td><td>18 s (14 s las de <code>Sample</code>)</td></tr>
+<tr><td>5 (con la corrección de la caché)</td><td>25 de 25 OK</td><td>23 s</td></tr>
+</tbody></table></div>
+<p>1.5.2 Las pruebas de arquitectura tardan menos de 0,1 s. Casi todo el tiempo de las de integración es el arranque de los cuatro contenedores, que ocurre una sola vez por ejecución.</p>
+<p>1.5.1 El detalle de cada prueba está en <a href="pruebas-de-arquitectura.html">pruebas de arquitectura</a> y <a href="pruebas-de-integracion.html">pruebas de integración</a>.</p>
+<h2 id="1-6-problemas-encontrados-y-como-se-resolvieron"><a class="anchor" href="#1-6-problemas-encontrados-y-como-se-resolvieron" aria-hidden="true">#</a>1.6 Problemas encontrados y cómo se resolvieron</h2>
+<div class="table-wrap"><table><thead><tr><th>Problema</th><th>Causa</th><th>Solución</th></tr></thead><tbody>
+<tr><td>Error CS0618 al compilar</td><td>En Testcontainers 4.17 el constructor sin parámetros de los builders está obsoleto, y las advertencias son errores</td><td>Se pasa la imagen en el constructor: <code>new MsSqlBuilder(&quot;mcr.microsoft.com/mssql/server:2022-latest&quot;)</code></td></tr>
+<tr><td>El ítem del flujo CQRS no llegaba al modelo de lectura</td><td>xUnit crea una instancia de la clase por prueba, y cada una levantaba su propia API con su propio bus de MassTransit. Una API se descartó antes de que su bus terminara de arrancar, y su consumidor quedó conectado. RabbitMQ le entregó el evento y falló con <code>ObjectDisposedException</code></td><td>La API se levanta una sola vez para toda la colección, en <code>SampleInfrastructureFixture.GetApiClientAsync()</code></td></tr>
+<tr><td>RabbitMQ en puerto aleatorio</td><td><code>AddMessaging</code> solo admitía el 5672</td><td>Nueva opción <code>RabbitMq:Port</code> en los BuildingBlocks (por defecto 5672)</td></tr>
+<tr><td>Las pruebas en segundo plano tardaban en empezar</td><td>Los comandos en segundo plano de la terminal se ejecutan en cola</td><td>Se ejecutaron en primer plano</td></tr>
+</tbody></table></div>
+<p>1.6.1 La lección del segundo problema también aplica en producción: varias instancias de un servicio pueden consumir la misma cola, y RabbitMQ reparte los mensajes entre ellas. Es lo esperado con réplicas (grupo 10), siempre que todas las instancias estén sanas.</p>
+<h2 id="1-7-paquetes-agregados"><a class="anchor" href="#1-7-paquetes-agregados" aria-hidden="true">#</a>1.7 Paquetes agregados</h2>
+<div class="table-wrap"><table><thead><tr><th>Paquete</th><th>Versión</th><th>Licencia</th><th>Uso</th></tr></thead><tbody>
+<tr><td><code>Microsoft.NET.Test.Sdk</code></td><td>18.12.0</td><td>MIT</td><td>Ejecución de pruebas</td></tr>
+<tr><td><code>xunit</code></td><td>2.9.3</td><td>Apache-2.0</td><td>Framework de pruebas</td></tr>
+<tr><td><code>xunit.runner.visualstudio</code></td><td>4.0.1</td><td>Apache-2.0</td><td>Runner (soporta xUnit v2)</td></tr>
+<tr><td><code>NetArchTest.Rules</code></td><td>1.3.2</td><td>MIT (verificado en el repositorio, el paquete no la declara)</td><td>Pruebas de arquitectura</td></tr>
+<tr><td><code>Testcontainers.MsSql</code>, <code>.MongoDb</code>, <code>.RabbitMq</code>, <code>.Redis</code></td><td>4.17.0</td><td>MIT</td><td>Contenedores efímeros</td></tr>
+<tr><td><code>Microsoft.AspNetCore.Mvc.Testing</code></td><td>9.0.23</td><td>MIT</td><td>API en memoria</td></tr>
+</tbody></table></div>
+<p>1.7.1 No se usa <strong>FluentAssertions</strong>: desde la versión 8 su licencia es de uso no comercial. Se usan las aserciones de xUnit.</p>
+<p>1.7.2 Ninguno arrastra paquetes <code>Microsoft.Extensions</code> 10 u 11: Testcontainers pide <code>Logging.Abstractions</code> 8.0.3 o superior y Mvc.Testing está en la línea 9.0.23.</p>
+<h2 id="1-8-riesgo-encontrado-al-disenar-las-pruebas-cache-obsoleta-corregido"><a class="anchor" href="#1-8-riesgo-encontrado-al-disenar-las-pruebas-cache-obsoleta-corregido" aria-hidden="true">#</a>1.8 Riesgo encontrado al diseñar las pruebas: caché obsoleta (corregido)</h2>
+<p>1.8.1 Al revisar el flujo para escribir las pruebas se identificó una condición de carrera en la consulta con caché, que existe desde el grupo 3. No la detectó ninguna prueba, porque la ventana es de milisegundos:</p>
+<pre class="mermaid">sequenceDiagram
+    participant G as GET (consulta)
+    participant M as MongoDB
+    participant C as Consumidor
+    participant R as Redis
+    G-&gt;&gt;R: busca la clave: no está
+    G-&gt;&gt;M: lee la lista (sin el ítem nuevo)
+    C-&gt;&gt;M: upsert del ítem nuevo
+    C-&gt;&gt;R: borra la clave del tenant
+    G-&gt;&gt;R: guarda la lista vieja (5 minutos)</pre>
+<p>1.8.2 Si el consumidor actualiza MongoDB e invalida la caché justo entre la lectura y la escritura en caché de una consulta, la lista vieja queda guardada hasta 5 minutos.</p>
+<p>1.8.3 <strong>Corregido</strong> con aprobación del usuario: la caché usa una versión por recurso y tenant. El consumidor incrementa un contador en Redis en lugar de borrar claves, y la consulta incluye esa versión en la clave. Una escritura tardía queda en una versión vieja que nadie vuelve a leer, y se elimina el <code>SCAN</code> de Redis. Detalle, diagramas y verificación en <a href="correccion-cache.html">corrección de la caché</a>.</p>
+<h2 id="1-9-que-no-cubren-estas-pruebas"><a class="anchor" href="#1-9-que-no-cubren-estas-pruebas" aria-hidden="true">#</a>1.9 Qué NO cubren estas pruebas</h2>
+<p>1.9.1 El Gateway. Se probó en ejecución en los grupos 4 y 6, pero no tiene pruebas automáticas, porque ningún criterio las exige.</p>
+<p>1.9.2 El balanceo entre réplicas y el despliegue en la VM (grupo 10).</p>
+<p>1.9.3 La exportación de trazas al panel de observabilidad.</p>
+<h2 id="1-10-documentos-de-este-grupo"><a class="anchor" href="#1-10-documentos-de-este-grupo" aria-hidden="true">#</a>1.10 Documentos de este grupo</h2>
+<p>1.10.1 <a href="pruebas-de-arquitectura.html">Pruebas de arquitectura</a>, <a href="pruebas-de-integracion.html">Pruebas de integración</a> y <a href="correccion-cache.html">Corrección de la caché</a>.</p>
+
+    </article>
+    <footer class="footer">Generado el 2 de diciembre de 2026 desde <code>docs/07-pruebas/README.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-objetivo">1.1 Objetivo</a></li><li><a href="#1-2-tareas-realizadas">1.2 Tareas realizadas</a></li><li><a href="#1-3-proyectos-de-prueba">1.3 Proyectos de prueba</a></li><li><a href="#1-4-como-ejecutarlas">1.4 Cómo ejecutarlas</a></li><li><a href="#1-5-resultados">1.5 Resultados</a></li><li><a href="#1-6-problemas-encontrados-y-como-se-resolvieron">1.6 Problemas encontrados y cómo se resolvieron</a></li><li><a href="#1-7-paquetes-agregados">1.7 Paquetes agregados</a></li><li><a href="#1-8-riesgo-encontrado-al-disenar-las-pruebas-cache-obsoleta-corregido">1.8 Riesgo encontrado al diseñar las pruebas: caché obsoleta (corregido)</a></li><li><a href="#1-9-que-no-cubren-estas-pruebas">1.9 Qué NO cubren estas pruebas</a></li><li><a href="#1-10-documentos-de-este-grupo">1.10 Documentos de este grupo</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

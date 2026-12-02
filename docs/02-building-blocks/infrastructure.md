@@ -49,11 +49,12 @@
 | `GetAsync` | Lee el texto de la clave y lo deserializa desde JSON |
 | `SetAsync` | Serializa a JSON y guarda con expiración |
 | `RemoveAsync` | Borra una clave |
-| `RemoveByPrefixAsync` | Recorre los servidores no réplica, busca las claves con el prefijo y las borra |
+| `GetVersionAsync` | Lee el contador de versión (`GET`); 0 si no existe |
+| `IncrementVersionAsync` | Incrementa el contador de forma atómica (`INCR`) |
 
-1.4.3 En `RemoveByPrefixAsync` los caracteres especiales del patrón (`\`, `*`, `?`, `[`) se escapan, para que el prefijo se trate como texto literal.
+1.4.3 **Cambio del grupo 7.** `RemoveByPrefixAsync`, que buscaba claves con `SCAN` y las borraba, se reemplazó por la invalidación con versión. Eliminó una condición de carrera y el recorrido del espacio de claves. Ver [07-pruebas/correccion-cache.md](../07-pruebas/correccion-cache.md).
 
-1.4.4 Limitación: buscar claves por patrón recorre el espacio de claves del servidor. Es aceptable con pocos datos de caché. Si el volumen crece, se cambiará por un índice de claves por tenant.
+1.4.4 Los contadores de versión no tienen expiración. Redis se configura con `volatile-lru`, para que al llenarse la memoria solo expulse los datos con expiración y nunca los contadores.
 
 ## 1.5 MongoDB
 
@@ -78,7 +79,7 @@
 
 ## 1.6 Mensajería con MassTransit y RabbitMQ
 
-1.6.1 `AddMessaging<TDbContext>(configuración, nombreDelServicio, ensamblados...)` configura el bus del servicio. Lee `RabbitMq:Host`, `RabbitMq:VirtualHost` (por defecto `/`), `RabbitMq:Username` y `RabbitMq:Password` (por defecto `guest`).
+1.6.1 `AddMessaging<TDbContext>(configuración, nombreDelServicio, ensamblados...)` configura el bus del servicio. Lee `RabbitMq:Host`, `RabbitMq:Port` (por defecto 5672; agregado en el grupo 7 para las pruebas con Testcontainers), `RabbitMq:VirtualHost` (por defecto `/`), `RabbitMq:Username` y `RabbitMq:Password` (por defecto `guest`).
 
 1.6.2 Qué configura:
 

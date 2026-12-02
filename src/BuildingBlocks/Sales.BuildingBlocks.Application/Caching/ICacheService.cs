@@ -9,8 +9,14 @@ public interface ICacheService
 
     Task RemoveAsync(string key, CancellationToken cancellationToken = default);
 
-    /// <summary>Elimina todas las claves que empiezan con el prefijo indicado.</summary>
-    Task RemoveByPrefixAsync(string prefix, CancellationToken cancellationToken = default);
+    /// <summary>Versión actual de un grupo de claves (0 si nunca se incrementó).</summary>
+    Task<long> GetVersionAsync(string versionKey, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Incrementa de forma atómica la versión de un grupo de claves y devuelve la nueva.
+    /// Las claves construidas con la versión anterior dejan de leerse y expiran solas.
+    /// </summary>
+    Task<long> IncrementVersionAsync(string versionKey, CancellationToken cancellationToken = default);
 }
 
 public static class CacheServiceExtensions
@@ -37,17 +43,53 @@ public static class CacheServiceExtensions
 
         return value;
     }
+
+    /// <summary>
+    /// Igual que <see cref="GetOrCreateAsync{T}"/>, pero la clave incluye la versión actual del recurso del tenant.
+    /// Invalidar = <see cref="ICacheService.IncrementVersionAsync"/> con <see cref="CacheKeys.VersionKey"/>.
+    /// <para>
+    /// Evita la condición de carrera del borrado de claves: si una consulta lee datos viejos y los guarda
+    /// después de una invalidación, los guarda con la versión anterior, que ya nadie vuelve a leer.
+    /// </para>
+    /// </summary>
+    public static async Task<T> GetOrCreateVersionedAsync<T>(
+        this ICacheService cache,
+        string service,
+        Guid tenantId,
+        string resource,
+        Func<CancellationToken, Task<T>> factory,
+        TimeSpan expiration,
+        object? id = null,
+        CancellationToken cancellationToken = default)
+    {
+        var version = await cache.GetVersionAsync(CacheKeys.VersionKey(service, tenantId, resource), cancellationToken);
+        var key = CacheKeys.Versioned(service, tenantId, resource, version, id);
+        return await cache.GetOrCreateAsync(key, factory, expiration, cancellationToken);
+    }
 }
 
-/// <summary>Construye claves de caché que siempre incluyen el tenant: {servicio}:{tenantId}:{recurso}[:{id}].</summary>
+/// <summary>
+/// Construye claves de caché que siempre incluyen el tenant.
+/// <list type="bullet">
+/// <item>Datos: <c>{servicio}:{tenantId}:{recurso}:v{versión}[:{id}]</c></item>
+/// <item>Versión: <c>{servicio}:{tenantId}:{recurso}:version</c></item>
+/// </list>
+/// </summary>
 public static class CacheKeys
 {
+    /// <summary>Clave sin versión, para datos que se invalidan uno a uno con <see cref="ICacheService.RemoveAsync"/>.</summary>
     public static string For(string service, Guid tenantId, string resource, object? id = null) =>
         id is null
             ? $"{service}:{tenantId:N}:{resource}"
             : $"{service}:{tenantId:N}:{resource}:{id}";
 
-    /// <summary>Prefijo para invalidar todos los recursos de un tipo en un tenant.</summary>
-    public static string PrefixFor(string service, Guid tenantId, string resource) =>
-        $"{service}:{tenantId:N}:{resource}";
+    /// <summary>Clave del contador de versión de un recurso de un tenant. No expira.</summary>
+    public static string VersionKey(string service, Guid tenantId, string resource) =>
+        $"{service}:{tenantId:N}:{resource}:version";
+
+    /// <summary>Clave de datos para una versión concreta.</summary>
+    public static string Versioned(string service, Guid tenantId, string resource, long version, object? id = null) =>
+        id is null
+            ? $"{service}:{tenantId:N}:{resource}:v{version}"
+            : $"{service}:{tenantId:N}:{resource}:v{version}:{id}";
 }

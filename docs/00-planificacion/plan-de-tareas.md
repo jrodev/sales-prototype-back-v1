@@ -14,7 +14,7 @@
 | 4 | API Gateway (YARP) | Completado (probado con un servidor de eco) | [04-api-gateway](../04-api-gateway/README.md) |
 | 5 | Infraestructura y contenedores | Completado (configuración validada e imágenes construidas; contenedores sin levantar) | [05-infraestructura-contenedores](../05-infraestructura-contenedores/README.md) |
 | 6 | Punto de control: ejecución local | Completado (9 de 9 pruebas OK en ejecución) | [06-punto-de-control-local](../06-punto-de-control-local/README.md) |
-| 7 | Pruebas exigidas por los requisitos | Pendiente | |
+| 7 | Pruebas exigidas por los requisitos | Completado (25 de 25 pruebas OK; incluye la corrección de la caché) | [07-pruebas](../07-pruebas/README.md) |
 | 8 | Integración continua | Pendiente | |
 | 9 | Documentación y despliegue de pruebas | Pendiente | |
 | 10 | Punto de control final | Pendiente | |

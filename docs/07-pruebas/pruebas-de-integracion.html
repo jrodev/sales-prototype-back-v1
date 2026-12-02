@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruebas de integración con Testcontainers · Sales Platform</title>
+<link rel="stylesheet" href="../assets/estilo.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark">S</span> Sales Platform <span class="brand-sub">Documentación técnica</span></a>
+  <button class="menu-toggle" aria-label="Mostrar u ocultar el menú" onclick="document.body.classList.toggle('nav-open')">Menú</button>
+</header>
+<div class="layout">
+  <nav class="sidebar"><div class="nav-section"><div class="nav-title">Documentación técnica de Sales Platform</div><ul><li><a href="../index.html">Resumen</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 0: planificación y especificación del Spec 0</div><ul><li><a href="../00-planificacion/index.html">Resumen</a></li><li><a href="../00-planificacion/decisiones.html">Registro de decisiones</a></li><li><a href="../00-planificacion/plan-de-tareas.html">Plan de tareas del Spec 0</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 1: repositorio y solución base</div><ul><li><a href="../01-repositorio-base/index.html">Resumen</a></li><li><a href="../01-repositorio-base/configuracion-central.html">Configuración central de la solución</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 2: componentes compartidos (BuildingBlocks)</div><ul><li><a href="../02-building-blocks/index.html">Resumen</a></li><li><a href="../02-building-blocks/application.html">Proyecto Sales.BuildingBlocks.Application</a></li><li><a href="../02-building-blocks/domain.html">Proyecto Sales.BuildingBlocks.Domain</a></li><li><a href="../02-building-blocks/infrastructure.html">Proyecto Sales.BuildingBlocks.Infrastructure</a></li><li><a href="../02-building-blocks/paquetes-y-licencias.html">Paquetes NuGet y licencias</a></li><li><a href="../02-building-blocks/web.html">Proyecto Sales.BuildingBlocks.Web</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 3: servicio plantilla Sample</div><ul><li><a href="../03-servicio-sample/index.html">Resumen</a></li><li><a href="../03-servicio-sample/api.html">API de Sample</a></li><li><a href="../03-servicio-sample/application.html">Dominio, contratos y aplicación de Sample</a></li><li><a href="../03-servicio-sample/infrastructure.html">Infraestructura de Sample</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 4: API Gateway con YARP</div><ul><li><a href="../04-api-gateway/index.html">Resumen</a></li><li><a href="../04-api-gateway/codigo.html">Código del Gateway</a></li><li><a href="../04-api-gateway/configuracion.html">Configuración del Gateway</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 5: infraestructura y contenedores</div><ul><li><a href="../05-infraestructura-contenedores/index.html">Resumen</a></li><li><a href="../05-infraestructura-contenedores/despliegue.html">Scripts de despliegue y configuración</a></li><li><a href="../05-infraestructura-contenedores/docker-compose.html">Docker Compose</a></li><li><a href="../05-infraestructura-contenedores/imagenes.html">Imágenes de los servicios .NET</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 6: punto de control de ejecución local</div><ul><li><a href="../06-punto-de-control-local/index.html">Resumen</a></li><li><a href="../06-punto-de-control-local/prueba-de-humo.html">Prueba de humo del flujo completo</a></li><li><a href="../06-punto-de-control-local/verificacion-datos.html">Verificación de datos y reproceso de errores</a></li></ul></div><div class="nav-section"><div class="nav-title">Grupo 7: pruebas automáticas exigidas por los requisitos</div><ul><li><a href="index.html">Resumen</a></li><li><a href="correccion-cache.html">Corrección: caché versionada por tenant</a></li><li><a href="pruebas-de-arquitectura.html">Pruebas de arquitectura</a></li><li><a class="active" href="pruebas-de-integracion.html">Pruebas de integración con Testcontainers</a></li></ul></div></nav>
+  <main class="content">
+    <article class="doc">
+<h1 id="1-pruebas-de-integracion-con-testcontainers"><a class="anchor" href="#1-pruebas-de-integracion-con-testcontainers" aria-hidden="true">#</a>1. Pruebas de integración con Testcontainers</h1>
+<h2 id="1-1-proposito"><a class="anchor" href="#1-1-proposito" aria-hidden="true">#</a>1.1 Propósito</h2>
+<p>1.1.1 Comprueban contra SQL Server, MongoDB, RabbitMQ y Redis reales lo que el grupo 6 verificó a mano, de forma repetible y automática para el CI:</p>
+<ul>
+<li>1.1.1.1 El aislamiento entre tenants (criterio 1.4.7.6).</li>
+<li>1.1.1.2 El flujo CQRS completo (criterio 1.4.3.6).</li>
+</ul>
+<p>1.1.2 Usan <strong>Testcontainers</strong> 4.17.0 (licencia MIT). Cada ejecución crea contenedores nuevos en puertos aleatorios y los elimina al terminar, sin tocar los contenedores del perfil <code>core</code>.</p>
+<h2 id="1-2-infraestructura-compartida"><a class="anchor" href="#1-2-infraestructura-compartida" aria-hidden="true">#</a>1.2 Infraestructura compartida</h2>
+<p>1.2.1 <code>SampleInfrastructureFixture</code> levanta los cuatro contenedores en paralelo, una sola vez para todas las pruebas de la colección <code>Integracion</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Contenedor</th><th>Imagen</th><th>Configuración</th></tr></thead><tbody>
+<tr><td>SQL Server</td><td><code>mcr.microsoft.com/mssql/server:2022-latest</code></td><td>Contraseña generada por Testcontainers</td></tr>
+<tr><td>MongoDB</td><td><code>mongo:8.0</code></td><td>Usuario y contraseña de Testcontainers</td></tr>
+<tr><td>RabbitMQ</td><td><code>rabbitmq:4.2-management</code></td><td>Usuario <code>sales</code> (el usuario <code>guest</code> solo puede conectarse desde dentro del contenedor)</td></tr>
+<tr><td>Redis</td><td><code>redis:7.4-alpine</code></td><td>Sin contraseña</td></tr>
+</tbody></table></div>
+<p>1.2.2 Se usan las mismas imágenes que <code>infra/.env</code>, de modo que no hay descargas adicionales en la laptop. Testcontainers además descarga una vez su contenedor auxiliar <code>testcontainers/ryuk</code>, que elimina los contenedores huérfanos si una ejecución se interrumpe.</p>
+<p>1.2.3 Las pruebas de la colección se ejecutan en serie (xUnit no paraleliza dentro de una colección). Cada prueba usa tenants nuevos (<code>Guid.NewGuid()</code>) y bases de datos propias de cada clase, así que no dependen del orden ni de datos previos.</p>
+<pre class="mermaid">flowchart LR
+    subgraph fixture[SampleInfrastructureFixture]
+        SQL[(SQL Server)]
+        MG[(MongoDB)]
+        MQ{{RabbitMQ}}
+        RD[(Redis)]
+    end
+    TI[TenantIsolationTests] --&gt; SQL
+    TI --&gt; MG
+    CF[CqrsFlowTests] --&gt; API[Sample.Api en memoria&lt;br/&gt;WebApplicationFactory]
+    API --&gt; SQL
+    API --&gt; MG
+    API --&gt; MQ
+    API --&gt; RD</pre>
+<h2 id="1-3-aislamiento-entre-tenants-tenantisolationtests"><a class="anchor" href="#1-3-aislamiento-entre-tenants-tenantisolationtests" aria-hidden="true">#</a>1.3 Aislamiento entre tenants (<code>TenantIsolationTests</code>)</h2>
+<p>1.3.1 Usan directamente <code>SampleDbContext</code>, <code>SampleReadDbContext</code> y <code>SampleItemReadRepository</code>, cada uno con un <code>TenantContext</code> fijado al tenant de la prueba. Base de datos SQL <code>SalesSampleIsolation</code> y base Mongo <code>salessample_isolation</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Prueba</th><th>Qué intenta</th><th>Resultado esperado</th></tr></thead><tbody>
+<tr><td><code>Sql_un_tenant_no_ve_los_registros_de_otro</code></td><td>B consulta los ítems de A</td><td>No los ve; A sí</td></tr>
+<tr><td><code>Sql_el_contexto_de_lectura_tambien_filtra_por_tenant</code></td><td>B lee por el contexto de la réplica</td><td>No los ve</td></tr>
+<tr><td><code>Sql_un_tenant_no_puede_modificar_un_registro_de_otro</code></td><td>B carga el ítem de A saltándose el filtro y lo modifica</td><td><code>SaveChanges</code> lanza un error; el ítem no cambia</td></tr>
+<tr><td><code>Sql_un_tenant_no_puede_borrar_un_registro_de_otro</code></td><td>B borra el ítem de A saltándose el filtro</td><td><code>SaveChanges</code> lanza un error; el ítem sigue</td></tr>
+<tr><td><code>Sql_no_se_puede_crear_un_registro_para_otro_tenant</code></td><td>B crea un ítem con <code>TenantId</code> de A</td><td><code>SaveChanges</code> lanza un error</td></tr>
+<tr><td><code>Sql_el_tenant_se_asigna_automaticamente_al_guardar</code></td><td>A crea un ítem sin indicar el tenant</td><td>Se guarda con el <code>TenantId</code> de A</td></tr>
+<tr><td><code>Sql_sin_tenant_resuelto_la_consulta_falla_en_vez_de_devolver_todo</code></td><td>Consulta sin tenant</td><td>Falla con <code>TenantNotResolvedException</code> (falla cerrada)</td></tr>
+<tr><td><code>Mongo_un_tenant_no_ve_los_documentos_de_otro</code></td><td>B lista y busca el documento de A</td><td>No lo ve</td></tr>
+<tr><td><code>Mongo_un_tenant_no_puede_sobrescribir_el_documento_de_otro</code></td><td>B hace upsert con el mismo <code>_id</code></td><td>MongoDB rechaza el <code>_id</code> duplicado; el documento de A no cambia</td></tr>
+<tr><td><code>Mongo_un_tenant_no_puede_borrar_el_documento_de_otro</code></td><td>B borra el documento de A</td><td>No borra nada (<code>false</code>)</td></tr>
+<tr><td><code>Mongo_el_upsert_asigna_el_tenant_actual_aunque_el_documento_traiga_otro</code></td><td>A guarda un documento que dice ser de B</td><td>Se guarda como de A</td></tr>
+</tbody></table></div>
+<p>1.3.2 Las pruebas de modificación y borrado usan <code>IgnoreQueryFilters()</code> a propósito. Simulan un error de programación que salta el filtro, y demuestran que la segunda barrera (la validación en <code>SaveChanges</code>) lo detiene.</p>
+<h2 id="1-4-flujo-cqrs-cqrsflowtests"><a class="anchor" href="#1-4-flujo-cqrs-cqrsflowtests" aria-hidden="true">#</a>1.4 Flujo CQRS (<code>CqrsFlowTests</code>)</h2>
+<p>1.4.1 Arranca la API real de <code>Sample</code> en memoria con <code>WebApplicationFactory&lt;Program&gt;</code>, conectada a los contenedores. Base de datos SQL <code>SalesSampleFlow</code> y base Mongo <code>salessample_flow</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Prueba</th><th>Pasos</th><th>Comprobaciones</th></tr></thead><tbody>
+<tr><td><code>El_item_creado_llega_al_modelo_de_lectura_y_solo_lo_ve_su_tenant</code></td><td><code>POST</code> en el tenant A, luego <code>GET</code> repetido hasta 30 s</td><td>201; el <code>GET</code> de A devuelve el ítem con nombre y precio exactos; el <code>GET</code> de B no lo devuelve; la fila de SQL tiene el tenant A; el outbox queda vacío; el documento de Mongo tiene el tenant A</td></tr>
+<tr><td><code>Una_peticion_sin_tenant_se_rechaza_con_400</code></td><td><code>GET</code> sin cabecera</td><td>400</td></tr>
+<tr><td><code>Un_comando_invalido_se_rechaza_con_400_y_no_genera_evento</code></td><td><code>POST</code> con nombre vacío y precio negativo</td><td>400 con errores de <code>Name</code> y <code>Price</code>; no se guarda ninguna fila</td></tr>
+</tbody></table></div>
+<p>1.4.2 <strong>Configuración de la API en las pruebas.</strong> Se pasa por variables de entorno (<code>ConnectionStrings__WriteConnection</code>, <code>RabbitMq__Port</code>, etc.), que tienen precedencia sobre <code>appsettings.json</code> y están disponibles cuando <code>Program.cs</code> registra los servicios. Se borran al terminar la colección.</p>
+<p>1.4.3 <strong>Una sola API para todas las pruebas del flujo.</strong> <code>SampleInfrastructureFixture.GetApiClientAsync()</code> crea el <code>WebApplicationFactory</code> la primera vez que se pide y lo reutiliza. Si cada prueba levantara su propia API, cada una tendría su propio bus de MassTransit consumiendo la misma cola, y RabbitMQ repartiría los eventos entre ellas. Con una API ya descartada, el evento se pierde hacia la cola de errores. Fue el fallo de la primera ejecución (ver <a href="index.html">README</a>, 1.6).</p>
+<h2 id="1-5-cambio-en-los-buildingblocks"><a class="anchor" href="#1-5-cambio-en-los-buildingblocks" aria-hidden="true">#</a>1.5 Cambio en los BuildingBlocks</h2>
+<p>1.5.1 Testcontainers publica RabbitMQ en un puerto aleatorio, y <code>AddMessaging</code> solo admitía el 5672. Se agregó la opción <code>RabbitMq:Port</code> (por defecto 5672). Docker Compose no la necesita.</p>
+
+    </article>
+    <footer class="footer">Generado el 2 de diciembre de 2026 desde <code>docs/07-pruebas/pruebas-de-integracion.md</code>. No editar este HTML: modifique el .md y ejecute <code>npm run build</code> en <code>tools/docs</code>.</footer>
+  </main>
+  <aside class="toc"><div class="toc-title">En esta página</div><ul><li><a href="#1-1-proposito">1.1 Propósito</a></li><li><a href="#1-2-infraestructura-compartida">1.2 Infraestructura compartida</a></li><li><a href="#1-3-aislamiento-entre-tenants-tenantisolationtests">1.3 Aislamiento entre tenants (`TenantIsolationTests`)</a></li><li><a href="#1-4-flujo-cqrs-cqrsflowtests">1.4 Flujo CQRS (`CqrsFlowTests`)</a></li><li><a href="#1-5-cambio-en-los-buildingblocks">1.5 Cambio en los BuildingBlocks</a></li></ul></aside>
+</div>
+<script type="module">
+  const diagrams = document.querySelectorAll('pre.mermaid');
+  if (diagrams.length) {
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+      await mermaid.run({ nodes: diagrams });
+    } catch (e) {
+      diagrams.forEach(d => d.classList.add('mermaid-offline'));
+    }
+  }
+</script>
+</body>
+</html>

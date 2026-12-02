@@ -97,7 +97,7 @@ xychart-beta
 | MongoDB | `TenantId` guardado como UUID estándar | Subtipo binario 4 |
 | MongoDB | Precio como decimal exacto | `Decimal128` (25.90) |
 | MongoDB | Índice por tenant | `TenantId_1` |
-| Redis | Formato de claves | `sample:{tenant sin guiones}:items`, una clave por tenant |
+| Redis | Formato de claves | `sample:{tenant sin guiones}:items`, una clave por tenant. Desde el grupo 7 lleva versión: `...:items:v{n}` y `...:items:version` |
 | RabbitMQ | Cola del consumidor | `sample-sample-item-created`, 1 consumidor |
 | RabbitMQ | Cola de errores | `sample-sample-item-created_error` con 1 mensaje de la ejecución fallida |
 | Observabilidad | Receptor OTLP | Escuchando en gRPC (18889) y HTTP (18890) |

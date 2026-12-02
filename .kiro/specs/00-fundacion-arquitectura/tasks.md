@@ -93,12 +93,12 @@
     - Requisitos: 1.4.3.6, 1.4.7.2, 1.4.7.6.
   - [x] 6.3 Si hay dudas o fallos, consultar al usuario antes de continuar.
 
-- [ ] 7. Pruebas exigidas por los requisitos
-  - [ ] 7.1 Prueba de arquitectura (NetArchTest) que verifique las dependencias entre capas.
+- [x] 7. Pruebas exigidas por los requisitos
+  - [x] 7.1 Prueba de arquitectura (NetArchTest) que verifique las dependencias entre capas.
     - Requisitos: 1.4.1.3. Diseño: 1.4.5, 1.14.2.
-  - [ ] 7.2 Prueba de integración (Testcontainers) de aislamiento de tenant en SQL Server y en MongoDB.
+  - [x] 7.2 Prueba de integración (Testcontainers) de aislamiento de tenant en SQL Server y en MongoDB.
     - Requisitos: 1.4.7.6. Diseño: 1.14.3.
-  - [ ] 7.3 Prueba de integración (Testcontainers) del flujo comando, evento, modelo de lectura y consulta.
+  - [x] 7.3 Prueba de integración (Testcontainers) del flujo comando, evento, modelo de lectura y consulta.
     - Requisitos: 1.4.3.6. Diseño: 1.14.4.
 
 - [ ] 8. Integración continua

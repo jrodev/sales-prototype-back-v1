@@ -8,7 +8,8 @@ using Sales.Sample.Contracts;
 namespace Sales.Sample.Infrastructure.Messaging;
 
 /// <summary>
-/// Actualiza el modelo de lectura (MongoDB) cuando se crea un ítem e invalida la caché del tenant.
+/// Actualiza el modelo de lectura (MongoDB) cuando se crea un ítem e invalida la caché del tenant
+/// incrementando su versión.
 /// Es idempotente: reprocesar el mismo evento deja el mismo resultado (upsert).
 /// El tenant ya fue restaurado desde las cabeceras por <c>TenantConsumeFilter</c>.
 /// </summary>
@@ -37,8 +38,10 @@ public sealed class SampleItemCreatedConsumer(
             },
             context.CancellationToken);
 
-        await cache.RemoveByPrefixAsync(
-            CacheKeys.PrefixFor(GetSampleItemsHandler.Service, tenant.TenantId, GetSampleItemsHandler.Resource),
+        // Primero MongoDB y después la versión: así ninguna consulta puede guardar en la versión nueva
+        // datos leídos antes del upsert.
+        await cache.IncrementVersionAsync(
+            CacheKeys.VersionKey(GetSampleItemsHandler.Service, tenant.TenantId, GetSampleItemsHandler.Resource),
             context.CancellationToken);
     }
 }
